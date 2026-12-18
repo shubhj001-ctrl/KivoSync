@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      (function () {
+        try {
+          window.addEventListener(
+            'error',
+            function (event) {
+              var src = (event && event.filename) || '';
+              var stack = (event && event.error && event.error.stack) || '';
+              if (
+                src.indexOf('chrome-extension://') === 0 ||
+                stack.indexOf('chrome-extension://') !== -1
+              ) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+              }
+            },
+            true
+          );
+
+          var desc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          if (desc && desc.get && !desc.set && desc.configurable) {
+            Object.defineProperty(window, 'fetch', {
+              get: desc.get,
+              set: function () {},
+              configurable: true,
+              enumerable: desc.enumerable,
+            });
+          }
+          var savedTheme = localStorage.getItem('yoyo_theme');
+          var isDark = savedTheme ? savedTheme === 'dark' : true;
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#09090B" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Kivo Sync - Synchronized Video &amp; Music Rooms</title>
+    <meta
+      name="description"
+      content="Watch YouTube, share music queues, and co-browse together in low-latency synchronized private rooms with live chat and voice."
+    />
+    <meta property="og:site_name" content="Kivo Sync" />
+    <meta property="og:title" content="Kivo Sync - Synchronized Video & Music Rooms" />
+    <meta
+      property="og:description"
+      content="Watch YouTube, share music queues, and co-browse together in low-latency synchronized private rooms with live chat and voice."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Kivo Sync - Synchronized Video & Music Rooms" />
+    <meta
+      name="twitter:description"
+      content="Watch YouTube, share music queues, and co-browse together in low-latency synchronized private rooms with live chat and voice."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Kivo Sync",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "All",
+        "description": "Watch YouTube, share music queues, and co-browse together in low-latency synchronized private rooms with live chat and voice.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+    <script src="https://www.youtube.com/iframe_api" async></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

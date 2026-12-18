@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kivo Sync — Watch & Listen Together | yoyosync.ai.studio</title>
+  <meta name="description" content="Create a private sync room on yoyosync.ai.studio to watch YouTube videos or listen to music in real-time with your loved ones—zero lag, pure togetherness." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#050507',
+            surface: '#0C0C12',
+            kivoPurple: '#6320EE',
+            kivoViolet: '#A832F7',
+            kivoPink: '#FF3399',
+          },
+          animation: {
+            'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'float-delayed': 'float 7s ease-in-out 2s infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-12px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #050507;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Signature Kivo Sync Gradient Text */
+    .kivo-gradient-text {
+      background: linear-gradient(135deg, #7B3FE4 0%, #B833F5 45%, #FF3399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Signature Kivo Sync Gradient Background */
+    .kivo-gradient-bg {
+      background: linear-gradient(135deg, #6320EE 0%, #A832F7 50%, #FF3399 100%);
+    }
+
+    .kivo-gradient-bg-hover {
+      background: linear-gradient(135deg, #6320EE 0%, #A832F7 50%, #FF3399 100%);
+      background-size: 200% 200%;
+      transition: all 0.3s ease;
+    }
+
+    .kivo-gradient-bg-hover:hover {
+      background-position: right center;
+      box-shadow: 0 0 32px rgba(255, 51, 153, 0.5), 0 0 65px rgba(99, 32, 238, 0.35);
+      transform: translateY(-2px);
+    }
+
+    /* Sleek Dark Glass Card */
+    .kivo-glass-card {
+      background: rgba(13, 13, 20, 0.74);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .kivo-glass-card:hover {
+      border-color: rgba(255, 51, 153, 0.42);
+      box-shadow: 0 22px 45px -15px rgba(99, 32, 238, 0.28), 0 0 28px rgba(255, 51, 153, 0.14);
+      transform: translateY(-3px);
+    }
+
+    /* Neon Gradient Border Wrapper */
+    .kivo-neon-border {
+      position: relative;
+      background: linear-gradient(160deg, rgba(19, 19, 30, 0.94), rgba(9, 9, 14, 0.98));
+      border-radius: 1.75rem;
+      transition: all 0.35s ease;
+    }
+
+    .kivo-neon-border::before {
+      content: "";
+      position: absolute;
+      inset: -1.5px;
+      border-radius: 1.82rem;
+      padding: 1.5px;
+      background: linear-gradient(135deg, #6320EE, #A832F7, #FF3399);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .kivo-neon-border:hover {
+      box-shadow: 0 24px 60px -12px rgba(255, 51, 153, 0.32), 0 0 35px rgba(99, 32, 238, 0.28);
+      transform: translateY(-3px);
+    }
+
+    /* Ambient Grid */
+    .bg-cyber-grid {
+      background-size: 52px 52px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 18%, #000 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 18%, #000 40%, transparent 100%);
+    }
+
+    /* Audio Equalizer Pulse */
+    @keyframes eqBounce {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    .eq-bar {
+      animation: eqBounce 1.1s ease-in-out infinite;
+    }
+
+    /* Floating Reaction Particle */
+    @keyframes floatReaction {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.85) rotate(-6deg);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-55px) scale(1.2) rotate(6deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-115px) scale(1.05) rotate(-4deg);
+      }
+    }
+    .reaction-particle {
+      animation: floatReaction 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Validation Shake & Neon Pulse */
+    @keyframes kivoShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-kivo-shake {
+      animation: kivoShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-kivoPink selection:text-white">
+
+  <!-- Ambient Neon Orbs & Subtle Floating Togetherness Accents -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute inset-0 bg-cyber-grid"></div>
+    <!-- Electric Purple Orb -->
+    <div class="absolute -top-36 -left-32 w-[520px] h-[520px] rounded-full bg-[#6320EE]/25 blur-[135px] animate-pulse-slow"></div>
+    <!-- Neon Magenta Orb -->
+    <div class="absolute top-16 -right-32 w-[490px] h-[490px] rounded-full bg-[#FF3399]/20 blur-[145px] animate-pulse-slow" style="animation-delay: 2s;"></div>
+    <!-- Deep Violet Center Glow -->
+    <div class="absolute top-[48%] left-1/2 -translate-x-1/2 w-[660px] h-[340px] rounded-full bg-[#A832F7]/10 blur-[150px]"></div>
+
+    <!-- Floating Subtle Particles -->
+    <div class="hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-[#FF3399]/10 border border-[#FF3399]/20 text-[#FF3399]/50 absolute top-36 left-[12%] animate-float">
+      <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+    </div>
+    <div class="hidden md:flex items-center justify-center w-11 h-11 rounded-full bg-[#6320EE]/15 border border-[#A832F7]/25 text-[#A832F7]/60 absolute top-44 right-[13%] animate-float-delayed">
+      <i data-lucide="music" class="w-4 h-4"></i>
+    </div>
+    <div class="hidden lg:flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.03] border border-white/10 text-pink-300/40 absolute top-[540px] left-[8%] animate-float-delayed">
+      <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       1. MINIMAL, CLEAN NAVIGATION BAR
+  ========================================================== -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#050507]/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+
+        <!-- Custom SVG Kivo Sync Logo matching uploaded Kivo Sync Neon App Logo -->
+        <a href="#" class="flex items-center gap-3 group focus:outline-none">
+          <div class="relative w-10 h-10 flex items-center justify-center rounded-xl bg-black border border-white/10 shadow-[0_0_22px_rgba(168,50,247,0.32)] group-hover:shadow-[0_0_30px_rgba(255,51,153,0.55)] transition-all duration-300">
+            <svg viewBox="0 0 100 100" class="w-7 h-7 overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Kivo Sync Logo">
+              <defs>
+                <linearGradient id="kivoPillarGrad" x1="20" y1="10" x2="45" y2="90" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#B935FF" />
+                  <stop offset="45%" stop-color="#6A22F5" />
+                  <stop offset="100%" stop-color="#9A4DFF" />
+                </linearGradient>
+                <linearGradient id="kivoLowerLegGrad" x1="35" y1="50" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#5B1EE6" />
+                  <stop offset="55%" stop-color="#C834D8" />
+                  <stop offset="100%" stop-color="#FF3D9A" />
+                </linearGradient>
+                <linearGradient id="kivoRibbonGrad" x1="20" y1="78" x2="88" y2="24" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#9B4DFF" />
+                  <stop offset="48%" stop-color="#D938DF" />
+                  <stop offset="100%" stop-color="#FF479E" />
+                </linearGradient>
+                <filter id="foldShadow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#090214" flood-opacity="0.65" />
+                </filter>
+              </defs>
+              <!-- Lower Right Diagonal Arm -->
+              <path d="M40 52 L64 76 C71 83 82 83 87 76 C91 70 89 61 82 55 L54 33 Z" fill="url(#kivoLowerLegGrad)" />
+              <!-- Left Vertical Rounded Capsule -->
+              <rect x="18" y="10" width="26" height="80" rx="13" fill="url(#kivoPillarGrad)" />
+              <!-- Angled Folded Neon Pink Ribbon -->
+              <path d="M21 63 C16 70 18 81 26 86 C34 91 44 88 50 80 L61 63 L83 51 C91 47 93 36 87 29 L73 16 C66 10 56 11 50 18 L21 63 Z" fill="url(#kivoRibbonGrad)" filter="url(#foldShadow)" />
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-xl tracking-tight leading-none">
+                <span class="text-white">Kivo</span>
+                <span class="kivo-gradient-text ml-0.5">Sync</span>
+              </span>
+              <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.06] border border-white/10 text-pink-300">
+                yoyosync.ai.studio
+              </span>
+            </div>
+            <span class="sm:hidden text-[10px] font-medium text-slate-400 mt-0.5">yoyosync.ai.studio</span>
+          </div>
+        </a>
+
+        <!-- Clean Anchor Links -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+          <a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a>
+          <a href="#features" class="hover:text-white transition-colors">Features</a>
+          <a href="#live-showcase" class="hover:text-white transition-colors">Live Preview</a>
+        </nav>
+
+        <!-- Single Quick Action Button -->
+        <div class="flex items-center gap-3">
+          <button onclick="openCreateRoomModal()" class="kivo-gradient-bg-hover px-5 py-2.5 text-sm font-bold text-white rounded-xl shadow-[0_0_22px_rgba(168,50,247,0.38)] flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Create a Room</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- =========================================================
+         2. HERO SECTION & INTERACTIVE DUAL-ACTION LAUNCHER
+    ========================================================== -->
+    <section class="pt-14 pb-20 sm:pt-20 sm:pb-28 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto">
+        <!-- Emotional Togetherness Pill -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md mb-7 shadow-[0_0_25px_rgba(255,51,153,0.2)]">
+          <i data-lucide="heart" class="w-3.5 h-3.5 text-[#FF3399] fill-[#FF3399]"></i>
+          <span class="text-xs font-bold tracking-[0.14em] uppercase text-slate-200">
+            WATCH YOUTUBE &amp; LISTEN TO MUSIC IN SYNC
+          </span>
+        </div>
+
+        <!-- Headline -->
+        <h1 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-[64px] tracking-tight text-white leading-[1.08]">
+          Watch &amp; Listen <span class="kivo-gradient-text">Together</span>, Miles Apart.
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="mt-6 text-base sm:text-xl text-slate-300/90 max-w-2xl mx-auto leading-relaxed font-normal">
+          Create a private sync room on <span class="text-white font-semibold">yoyosync.ai.studio</span> to stream YouTube videos or vibe to music in real-time with your loved ones—zero lag, pure togetherness.
+        </p>
+      </div>
+
+      <!-- TWO PRIMARY ACTION CARDS ONLY: CREATE A ROOM & JOIN A ROOM -->
+      <div class="mt-12 sm:mt-14 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
+
+        <!-- OPTION 1: CREATE A ROOM (Primary Vibrant Gradient Card with Mandatory Activity Selection) -->
+        <div class="kivo-neon-border p-7 sm:p-9 flex flex-col justify-between text-left relative overflow-hidden">
+          <!-- Soft corner glow -->
+          <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-[#FF3399]/25 blur-3xl transition-all pointer-events-none"></div>
+
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="w-14 h-14 rounded-2xl kivo-gradient-bg flex items-center justify-center text-white shadow-[0_0_25px_rgba(255,51,153,0.45)]">
+                <i data-lucide="sparkles" class="w-7 h-7"></i>
+              </div>
+              <span class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#FF3399]/20 text-pink-200 border border-[#FF3399]/35">
+                Start New Room
+              </span>
+            </div>
+
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white flex items-center gap-2">
+              <span>Create a Room</span>
+              <i data-lucide="arrow-up-right" class="w-6 h-6 text-[#FF3399]"></i>
+            </h2>
+
+            <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+              Start a private room and choose whether you want to <span class="text-white font-medium">watch YouTube videos</span> or <span class="text-white font-medium">listen to music</span> together.
+            </p>
+
+            <!-- Mandatory Selectable Toggle Pills (Neither Selected by Default) -->
+            <div class="mt-6">
+              <div id="hero-activity-pills" class="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  id="hero-pill-video"
+                  onclick="selectHeroActivity('video')"
+                  aria-pressed="false"
+                  class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-all cursor-pointer"
+                >
+                  <svg class="w-4 h-4 text-[#FF3399] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                  </svg>
+                  <span>Watch Videos</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="hero-pill-music"
+                  onclick="selectHeroActivity('music')"
+                  aria-pressed="false"
+                  class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-all cursor-pointer"
+                >
+                  <i data-lucide="headphones" class="w-4 h-4 text-[#A832F7] shrink-0"></i>
+                  <span>Listen to Music</span>
+                </button>
+              </div>
+
+              <!-- Inline Validation Alert (Hidden until user clicks Create without choosing) -->
+              <div id="hero-activity-error" role="alert" class="hidden mt-3 px-3.5 py-2 rounded-xl bg-[#FF3399]/15 border border-[#FF3399]/45 text-xs font-semibold text-pink-200 flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 text-[#FF3399] shrink-0"></i>
+                <span>Please choose either <strong>Watch Videos</strong> or <strong>Listen to Music</strong> to continue.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8">
+            <button type="button" onclick="handleHeroCreateRoomClick()" class="w-full py-4 rounded-2xl kivo-gradient-bg-hover font-display font-bold text-base text-white shadow-lg flex items-center justify-center gap-2">
+              <span>Create a Room Now</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- OPTION 2: JOIN A ROOM (Sleek Dark Glassmorphic Card with Quick Code Input) -->
+        <div class="kivo-glass-card rounded-[28px] p-7 sm:p-9 flex flex-col justify-between text-left relative overflow-hidden">
+          <div class="absolute -left-12 -bottom-12 w-44 h-44 rounded-full bg-[#6320EE]/20 blur-3xl pointer-events-none"></div>
+
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="w-14 h-14 rounded-2xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-[#A832F7]">
+                <i data-lucide="door-open" class="w-7 h-7"></i>
+              </div>
+              <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/[0.05] text-slate-300 border border-white/10">
+                Have an Invite?
+              </span>
+            </div>
+
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">
+              Join a Room
+            </h2>
+
+            <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+              Got a 6-character room code from your partner or friend? Enter it below to jump straight into their synced session.
+            </p>
+
+            <!-- Inline Quick Room Code Input -->
+            <div class="mt-6">
+              <label for="hero-quick-code" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                6-CHARACTER ROOM CODE
+              </label>
+              <div class="flex items-center gap-2">
+                <input
+                  id="hero-quick-code"
+                  type="text"
+                  maxlength="6"
+                  placeholder="e.g. KIVO26"
+                  oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')"
+                  onkeydown="if(event.key==='Enter') openJoinRoomModal(this.value)"
+                  class="w-full px-4 py-3.5 rounded-2xl bg-black/70 border border-white/15 focus:border-[#A832F7] text-base font-mono font-bold tracking-[0.25em] text-white placeholder:tracking-normal placeholder:font-sans placeholder:font-normal placeholder:text-slate-500 focus:outline-none transition-colors"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8">
+            <button type="button" onclick="openJoinRoomModal(document.getElementById('hero-quick-code').value)" class="w-full py-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/15 hover:border-[#A832F7]/60 font-display font-bold text-base text-white transition-all flex items-center justify-center gap-2">
+              <span>Join the Room</span>
+              <i data-lucide="log-in" class="w-5 h-5 text-[#A832F7]"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. LIVE "TOGETHERNESS" INTERACTIVE PREVIEW SHOWCASE
+    ========================================================== -->
+    <section id="live-showcase" class="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#FF3399]">REAL-TIME TOGETHERNESS</span>
+        <h2 class="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-white">
+          Experience <span class="kivo-gradient-text">Zero-Lag Sync</span> Live
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-400">
+          Switch between YouTube Watch Party and Music Listening Lounge below, play/pause in sync, and send floating reactions.
+        </p>
+      </div>
+
+      <!-- Interactive Togetherness Room Mockup -->
+      <div class="relative rounded-3xl p-[1.5px] bg-gradient-to-b from-[#A832F7]/60 via-[#FF3399]/40 to-white/10 shadow-[0_25px_90px_-15px_rgba(168,50,247,0.32)]">
+        <div class="bg-[#09090F] rounded-[22px] overflow-hidden">
+
+          <!-- Room Top Header -->
+          <div class="px-4 sm:px-6 py-4 bg-[#0E0E17] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex -space-x-2">
+                <span class="w-8 h-8 rounded-full bg-[#6320EE] border-2 border-[#0E0E17] text-xs font-bold text-white flex items-center justify-center">A</span>
+                <span class="w-8 h-8 rounded-full bg-[#FF3399] border-2 border-[#0E0E17] text-xs font-bold text-white flex items-center justify-center">P</span>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+                  <span>Aarav &amp; Priya</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-mono">
+                    ● Synced 0.00s offset
+                  </span>
+                </div>
+                <div class="text-[11px] text-slate-400 font-mono">yoyosync.ai.studio/room/KIVO26</div>
+              </div>
+            </div>
+
+            <!-- Mode Toggle Buttons -->
+            <div class="flex items-center bg-black/70 p-1 rounded-xl border border-white/10">
+              <button onclick="setShowcaseMode('video')" id="showcase-btn-video" class="px-3.5 py-1.5 rounded-lg text-xs font-bold kivo-gradient-bg text-white shadow transition-all flex items-center gap-1.5">
+                <i data-lucide="youtube" class="w-3.5 h-3.5"></i>
+                <span>YouTube Watch Party</span>
+              </button>
+              <button onclick="setShowcaseMode('music')" id="showcase-btn-music" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
+                <i data-lucide="music" class="w-3.5 h-3.5"></i>
+                <span>Music Listening Lounge</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Room Stage + Live Reaction Bar -->
+          <div class="p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+
+            <!-- Left Player Stage (7 cols) -->
+            <div class="lg:col-span-7">
+              <div id="showcase-stage" class="relative h-64 sm:h-72 rounded-2xl bg-gradient-to-br from-[#160B2B] via-[#0B0B13] to-[#23091D] border border-white/10 p-5 flex flex-col justify-between overflow-hidden">
+                <!-- Floating Reaction Particle Container -->
+                <div id="showcase-reactions-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+
+                <!-- Glows -->
+                <div class="absolute -top-10 -left-10 w-44 h-44 rounded-full bg-[#6320EE]/30 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-10 -right-10 w-44 h-44 rounded-full bg-[#FF3399]/25 blur-3xl pointer-events-none"></div>
+
+                <!-- Stage Header -->
+                <div class="relative z-10 flex items-center justify-between">
+                  <span id="showcase-badge" class="px-2.5 py-1 rounded-lg bg-black/60 border border-white/10 text-[11px] font-bold text-pink-300 flex items-center gap-1.5">
+                    <i data-lucide="youtube" class="w-3.5 h-3.5 text-[#FF3399]"></i> YOUTUBE PARTY • 1080P60
+                  </span>
+                  <span id="showcase-play-state" class="text-xs font-semibold text-emerald-400 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Playing Together
+                  </span>
+                </div>
+
+                <!-- Dynamic Center Visual -->
+                <div id="showcase-center" class="relative z-10 my-auto text-center space-y-2 px-2">
+                  <div class="w-14 h-14 mx-auto rounded-2xl kivo-gradient-bg flex items-center justify-center text-white shadow-[0_0_30px_rgba(255,51,153,0.45)]">
+                    <i data-lucide="play" class="w-7 h-7 fill-white ml-0.5"></i>
+                  </div>
+                  <h4 class="font-display font-bold text-base sm:text-lg text-white">Midnight Tokyo Rain Walk — 4K Ambient</h4>
+                  <p class="text-xs text-slate-300">Both screens paused/resumed automatically in frame-accurate sync</p>
+                </div>
+
+                <!-- Bottom Controls & Timeline -->
+                <div class="relative z-10 space-y-2">
+                  <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+                    <div id="showcase-progress" class="h-full w-3/5 kivo-gradient-bg rounded-full transition-all duration-500"></div>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <button onclick="toggleShowcasePlay()" id="showcase-toggle-btn" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+                      <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+                      <span>Pause for Both</span>
+                    </button>
+                    <span class="text-[11px] font-mono text-slate-400">14:22 / 24:00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Live Chat & Emoji Reactions (5 cols) -->
+            <div class="lg:col-span-5 flex flex-col justify-between h-64 sm:h-72 rounded-2xl bg-white/[0.02] border border-white/10 p-4">
+              <div class="flex items-center justify-between pb-2.5 border-b border-white/10">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Live Room Vibes</span>
+                <span class="text-[11px] text-[#FF3399] font-semibold">2 Online ❤️</span>
+              </div>
+
+              <!-- Mini Chat Feed -->
+              <div id="showcase-chat-feed" class="my-2 space-y-2.5 overflow-y-auto flex-1 pr-1 text-xs">
+                <div class="p-2.5 rounded-xl bg-[#6320EE]/20 border border-[#6320EE]/30 text-slate-200">
+                  <span class="font-bold text-purple-300">Aarav:</span> Ready for movie night? Just queued our favorite! 🍿
+                </div>
+                <div class="p-2.5 rounded-xl bg-[#FF3399]/15 border border-[#FF3399]/30 text-slate-200">
+                  <span class="font-bold text-pink-300">Priya:</span> Yesss! Audio &amp; video are crystal clear ❤️
+                </div>
+              </div>
+
+              <!-- Interactive Reaction Buttons -->
+              <div class="pt-2.5 border-t border-white/10">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Tap to send live reaction</div>
+                <div class="grid grid-cols-4 gap-2">
+                  <button onclick="triggerReaction('❤️', 'Priya')" class="py-2 rounded-xl bg-white/[0.05] hover:bg-[#FF3399]/25 border border-white/10 hover:border-[#FF3399]/50 text-base transition active:scale-95">❤️</button>
+                  <button onclick="triggerReaction('🔥', 'Aarav')" class="py-2 rounded-xl bg-white/[0.05] hover:bg-[#A832F7]/25 border border-white/10 hover:border-[#A832F7]/50 text-base transition active:scale-95">🔥</button>
+                  <button onclick="triggerReaction('😂', 'Priya')" class="py-2 rounded-xl bg-white/[0.05] hover:bg-[#6320EE]/25 border border-white/10 hover:border-[#6320EE]/50 text-base transition active:scale-95">😂</button>
+                  <button onclick="triggerReaction('🎵', 'Aarav')" class="py-2 rounded-xl bg-white/[0.05] hover:bg-[#FF3399]/25 border border-white/10 hover:border-[#FF3399]/50 text-base transition active:scale-95">🎵</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. 3-STEP "HOW IT WORKS" SECTION
+    ========================================================== -->
+    <section id="how-it-works" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#A832F7]">SIMPLE &amp; INSTANT</span>
+        <h2 class="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-white">
+          Together in <span class="kivo-gradient-text">3 Effortless Steps</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Step 1 -->
+        <div class="kivo-glass-card rounded-3xl p-7 relative">
+          <div class="w-11 h-11 rounded-2xl kivo-gradient-bg font-display font-extrabold text-white flex items-center justify-center mb-5 shadow-lg">
+            01
+          </div>
+          <h3 class="font-display font-bold text-xl text-white">Pick Create a Room</h3>
+          <p class="mt-2.5 text-sm text-slate-300 leading-relaxed">
+            Choose whether you want to <span class="text-white font-medium">watch YouTube videos</span> or <span class="text-white font-medium">listen to music</span> together in your private room.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="kivo-glass-card rounded-3xl p-7 relative">
+          <div class="w-11 h-11 rounded-2xl kivo-gradient-bg font-display font-extrabold text-white flex items-center justify-center mb-5 shadow-lg">
+            02
+          </div>
+          <h3 class="font-display font-bold text-xl text-white">Share Your Room Code</h3>
+          <p class="mt-2.5 text-sm text-slate-300 leading-relaxed">
+            Send your 6-character code or <span class="text-pink-300 font-mono text-xs">yoyosync.ai.studio</span> invite link to your partner, best friend, or group.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="kivo-glass-card rounded-3xl p-7 relative">
+          <div class="w-11 h-11 rounded-2xl kivo-gradient-bg font-display font-extrabold text-white flex items-center justify-center mb-5 shadow-lg">
+            03
+          </div>
+          <h3 class="font-display font-bold text-xl text-white">Enjoy Real-Time Sync</h3>
+          <p class="mt-2.5 text-sm text-slate-300 leading-relaxed">
+            Play, pause, queue tracks, chat, and send floating heart reactions—every beat and frame stays perfectly aligned.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. FEATURE HIGHLIGHTS GRID
+    ========================================================== -->
+    <section id="features" class="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="kivo-glass-card rounded-3xl p-6">
+          <div class="w-11 h-11 rounded-xl bg-[#6320EE]/20 border border-[#6320EE]/40 flex items-center justify-center text-[#A832F7] mb-4">
+            <i data-lucide="gauge" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-display font-bold text-lg text-white">Frame-Accurate Sync</h4>
+          <p class="mt-2 text-xs sm:text-sm text-slate-400 leading-relaxed">Sub-millisecond drift correction keeps both screens locked on the exact same second.</p>
+        </div>
+
+        <div class="kivo-glass-card rounded-3xl p-6">
+          <div class="w-11 h-11 rounded-xl bg-[#FF3399]/20 border border-[#FF3399]/40 flex items-center justify-center text-[#FF3399] mb-4">
+            <i data-lucide="disc-3" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-display font-bold text-lg text-white">YouTube &amp; Music Modes</h4>
+          <p class="mt-2 text-xs sm:text-sm text-slate-400 leading-relaxed">Dedicated theater mode for YouTube links and bass-rich lounge mode for shared music queues.</p>
+        </div>
+
+        <div class="kivo-glass-card rounded-3xl p-6">
+          <div class="w-11 h-11 rounded-xl bg-[#A832F7]/20 border border-[#A832F7]/40 flex items-center justify-center text-purple-300 mb-4">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-display font-bold text-lg text-white">Private &amp; Instant</h4>
+          <p class="mt-2 text-xs sm:text-sm text-slate-400 leading-relaxed">No complicated sign-up forms. Spin up an invite-only room in seconds and jump right in.</p>
+        </div>
+
+        <div class="kivo-glass-card rounded-3xl p-6">
+          <div class="w-11 h-11 rounded-xl bg-[#FF3399]/20 border border-[#FF3399]/40 flex items-center justify-center text-pink-300 mb-4">
+            <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-display font-bold text-lg text-white">Live Emoji &amp; Hearts</h4>
+          <p class="mt-2 text-xs sm:text-sm text-slate-400 leading-relaxed">Express every laugh, gasp, and favorite chorus with live floating reactions across screens.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       6. MINIMAL FOOTER
+  ========================================================== -->
+  <footer class="border-t border-white/10 bg-[#040406] py-12 px-4 sm:px-6 lg:px-8 relative z-10 mt-10">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
+        <a href="#" class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-black border border-white/10 flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M40 52 L64 76 C71 83 82 83 87 76 C91 70 89 61 82 55 L54 33 Z" fill="url(#kivoLowerLegGrad)" />
+              <rect x="18" y="10" width="26" height="80" rx="13" fill="url(#kivoPillarGrad)" />
+              <path d="M21 63 C16 70 18 81 26 86 C34 91 44 88 50 80 L61 63 L83 51 C91 47 93 36 87 29 L73 16 C66 10 56 11 50 18 L21 63 Z" fill="url(#kivoRibbonGrad)" />
+            </svg>
+          </div>
+          <span class="font-display font-extrabold text-lg">
+            <span class="text-white">Kivo</span><span class="kivo-gradient-text ml-0.5">Sync</span>
+          </span>
+        </a>
+        <span class="hidden sm:inline text-slate-600">•</span>
+        <span class="text-xs font-mono text-slate-400">yoyosync.ai.studio</span>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-400 text-center">
+        Made for togetherness, no matter the distance. ❤️
+      </p>
+
+      <div class="flex items-center gap-3">
+        <button onclick="openCreateRoomModal()" class="px-4 py-2 rounded-xl kivo-gradient-bg text-xs font-bold text-white shadow hover:opacity-95 transition">
+          Create a Room
+        </button>
+        <button onclick="openJoinRoomModal('')" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-white transition">
+          Join a Room
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       INTERACTIVE MODAL (CREATE A ROOM / JOIN A ROOM / LIVE ROOM)
+  ========================================================== -->
+  <div id="room-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-lg overflow-y-auto">
+    <div class="kivo-neon-border max-w-xl w-full p-6 sm:p-8 relative my-auto">
+      <button onclick="closeRoomModal()" class="absolute top-5 right-5 p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition" aria-label="Close Modal">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div id="room-modal-body">
+        <!-- Dynamically rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT INTERACTIVITY
+  ========================================================== -->
+  <script>
+    lucide.createIcons();
+
+    // State for Showcase
+    let showcaseMode = 'video';
+    let showcasePlaying = true;
+
+    function setShowcaseMode(mode) {
+      showcaseMode = mode;
+      const btnVideo = document.getElementById('showcase-btn-video');
+      const btnMusic = document.getElementById('showcase-btn-music');
+      const badge = document.getElementById('showcase-badge');
+      const center = document.getElementById('showcase-center');
+
+      if (mode === 'video') {
+        btnVideo.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold kivo-gradient-bg text-white shadow transition-all flex items-center gap-1.5';
+        btnMusic.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
+        badge.innerHTML = `<i data-lucide="youtube" class="w-3.5 h-3.5 text-[#FF3399]"></i> YOUTUBE PARTY • 1080P60`;
+        center.innerHTML = `
+          <div class="w-14 h-14 mx-auto rounded-2xl kivo-gradient-bg flex items-center justify-center text-white shadow-[0_0_30px_rgba(255,51,153,0.45)]">
+            <i data-lucide="play" class="w-7 h-7 fill-white ml-0.5"></i>
+          </div>
+          <h4 class="font-display font-bold text-base sm:text-lg text-white">Midnight Tokyo Rain Walk — 4K Ambient</h4>
+          <p class="text-xs text-slate-300">Both screens paused/resumed automatically in frame-accurate sync</p>
+        `;
+      } else {
+        btnMusic.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold kivo-gradient-bg text-white shadow transition-all flex items-center gap-1.5';
+        btnVideo.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
+        badge.innerHTML = `<i data-lucide="headphones" class="w-3.5 h-3.5 text-[#A832F7]"></i> MUSIC LOUNGE • LOSSLESS SYNC`;
+        center.innerHTML = `
+          <div class="h-14 flex items-center justify-center gap-1.5 mb-1">
+            ${Array.from({ length: 16 }).map((_, idx) => `<span class="eq-bar w-1.5 rounded-full kivo-gradient-bg" style="animation-delay: ${(idx * 0.09).toFixed(2)}s"></span>`).join('')}
+          </div>
+          <h4 class="font-display font-bold text-base sm:text-lg text-white">Starlight Slow Dance — Late Night Lo-Fi</h4>
+          <p class="text-xs text-slate-300">Listening to the exact same beat together • Shared Queue (4 songs)</p>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function toggleShowcasePlay() {
+      showcasePlaying = !showcasePlaying;
+      const stateEl = document.getElementById('showcase-play-state');
+      const btnEl = document.getElementById('showcase-toggle-btn');
+
+      if (showcasePlaying) {
+        stateEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Playing Together`;
+        stateEl.className = 'text-xs font-semibold text-emerald-400 flex items-center gap-1';
+        btnEl.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5"></i><span>Pause for Both</span>`;
+      } else {
+        stateEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Paused for Both`;
+        stateEl.className = 'text-xs font-semibold text-amber-300 flex items-center gap-1';
+        btnEl.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Resume Together</span>`;
+      }
+      lucide.createIcons();
+    }
+
+    function triggerReaction(emoji, sender) {
+      const layer = document.getElementById('showcase-reactions-layer');
+      const particle = document.createElement('div');
+      const leftPos = Math.floor(15 + Math.random() * 70);
+      particle.className = 'reaction-particle absolute bottom-10 text-2xl sm:text-3xl select-none';
+      particle.style.left = `${leftPos}%`;
+      particle.textContent = emoji;
+      layer.appendChild(particle);
+
+      setTimeout(() => particle.remove(), 1650);
+
+      // Also append subtle message to mini chat
+      const feed = document.getElementById('showcase-chat-feed');
+      const item = document.createElement('div');
+      item.className = 'text-[11px] text-slate-400 italic';
+      item.textContent = `${sender} reacted with ${emoji}`;
+      feed.appendChild(item);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    // =========================================================
+    // HERO CARD ACTIVITY SELECTION & VALIDATION
+    // =========================================================
+    let heroSelectedActivity = null; // null by default: user MUST choose one
+
+    function selectHeroActivity(type) {
+      heroSelectedActivity = type;
+      const videoPill = document.getElementById('hero-pill-video');
+      const musicPill = document.getElementById('hero-pill-music');
+      const errorBox = document.getElementById('hero-activity-error');
+
+      const baseInactive = 'inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-all cursor-pointer';
+      const activeStyle = 'inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl kivo-gradient-bg border border-[#FF3399] text-xs sm:text-sm font-bold text-white shadow-[0_0_22px_rgba(255,51,153,0.45)] scale-[1.02] transition-all cursor-pointer';
+
+      if (type === 'video') {
+        videoPill.className = activeStyle;
+        videoPill.setAttribute('aria-pressed', 'true');
+        videoPill.querySelector('svg').classList.remove('text-[#FF3399]');
+        videoPill.querySelector('svg').classList.add('text-white');
+
+        musicPill.className = baseInactive;
+        musicPill.setAttribute('aria-pressed', 'false');
+        const musicIcon = musicPill.querySelector('[data-lucide="headphones"], svg');
+        if (musicIcon) {
+          musicIcon.classList.remove('text-white');
+          musicIcon.classList.add('text-[#A832F7]');
+        }
+      } else {
+        musicPill.className = activeStyle;
+        musicPill.setAttribute('aria-pressed', 'true');
+        const musicIcon = musicPill.querySelector('[data-lucide="headphones"], svg');
+        if (musicIcon) {
+          musicIcon.classList.remove('text-[#A832F7]');
+          musicIcon.classList.add('text-white');
+        }
+
+        videoPill.className = baseInactive;
+        videoPill.setAttribute('aria-pressed', 'false');
+        videoPill.querySelector('svg').classList.remove('text-white');
+        videoPill.querySelector('svg').classList.add('text-[#FF3399]');
+      }
+
+      if (errorBox) {
+        errorBox.classList.add('hidden');
+      }
+    }
+
+    function handleHeroCreateRoomClick() {
+      if (!heroSelectedActivity) {
+        const errorBox = document.getElementById('hero-activity-error');
+        const pillsWrap = document.getElementById('hero-activity-pills');
+        const videoPill = document.getElementById('hero-pill-video');
+        const musicPill = document.getElementById('hero-pill-music');
+
+        if (errorBox) {
+          errorBox.classList.remove('hidden');
+        }
+
+        // Highlight both pills with pulsing pink border and trigger shake animation
+        [videoPill, musicPill].forEach(pill => {
+          if (pill) {
+            pill.classList.remove('border-white/15');
+            pill.classList.add('border-[#FF3399]', 'shadow-[0_0_16px_rgba(255,51,153,0.35)]');
+          }
+        });
+
+        if (pillsWrap) {
+          pillsWrap.classList.remove('animate-kivo-shake');
+          void pillsWrap.offsetWidth; // trigger reflow for repeated clicks
+          pillsWrap.classList.add('animate-kivo-shake');
+        }
+        return;
+      }
+
+      openCreateRoomModal(heroSelectedActivity);
+    }
+
+    // =========================================================
+    // MODAL FLOWS: CREATE A ROOM & JOIN A ROOM
+    // =========================================================
+    const modal = document.getElementById('room-modal');
+    const modalBody = document.getElementById('room-modal-body');
+    let selectedActivity = null; // 'video' | 'music' | null
+
+    function openCreateRoomModal(preselectedType) {
+      // Use explicit preselection, or fall back to hero card selection if already chosen, otherwise null
+      selectedActivity = preselectedType || heroSelectedActivity || null;
+      renderCreateStepOne();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderCreateStepOne(showValidationError = false) {
+      const isVideo = selectedActivity === 'video';
+      const isMusic = selectedActivity === 'music';
+
+      const dynamicRoomPlaceholder = isVideo
+        ? 'Movie Night ❤️'
+        : isMusic
+          ? 'Late Night Lo-Fi 🎧'
+          : 'Our Sync Room ❤️';
+
+      const dynamicMediaLabel = isVideo
+        ? 'YouTube Video URL (Optional — can add inside room)'
+        : isMusic
+          ? 'Song Name or Playlist Link (Optional)'
+          : 'YouTube URL or Song / Playlist Link (Optional)';
+
+      const dynamicMediaPlaceholder = isVideo
+        ? 'https://www.youtube.com/watch?v=...'
+        : isMusic
+          ? 'e.g. Golden Hour — JVKE or YouTube Music link'
+          : 'Paste a YouTube link or song name...';
+
+      const submitBtnLabel = isVideo
+        ? 'Launch Video Watch Room'
+        : isMusic
+          ? 'Launch Music Listening Room'
+          : 'Launch Room & Get Invite Link';
+
+      modalBody.innerHTML = `
+        <div class="space-y-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-bold uppercase tracking-wider text-[#FF3399]">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Create a Private Sync Room
+            </span>
+            <h3 class="mt-3 font-display font-extrabold text-2xl sm:text-3xl text-white">
+              What would you like to do together?
+            </h3>
+            <p class="mt-1.5 text-sm text-slate-400">
+              Select one option below—you can switch or queue more anytime inside the room.
+            </p>
+          </div>
+
+          <!-- Two Selectable Activity Cards: Watching Videos vs Listening to Music -->
+          <div>
+            <div id="modal-activity-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 ${showValidationError ? 'animate-kivo-shake' : ''}">
+              <!-- Card A: Watch YouTube Together -->
+              <button type="button" onclick="selectRoomActivity('video')" class="text-left p-5 rounded-2xl border transition-all ${
+                isVideo
+                  ? 'border-[#FF3399] bg-gradient-to-br from-[#FF3399]/20 via-[#A832F7]/10 to-transparent shadow-[0_0_28px_rgba(255,51,153,0.28)]'
+                  : showValidationError
+                    ? 'border-[#FF3399]/60 bg-white/[0.04] hover:bg-white/[0.07]'
+                    : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'
+              }">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="w-11 h-11 rounded-xl ${isVideo ? 'kivo-gradient-bg text-white' : 'bg-white/10 text-[#FF3399]'} flex items-center justify-center">
+                    <i data-lucide="youtube" class="w-6 h-6"></i>
+                  </div>
+                  <span class="w-5 h-5 rounded-full border ${isVideo ? 'border-[#FF3399] bg-[#FF3399]' : 'border-white/25'} flex items-center justify-center">
+                    ${isVideo ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>' : ''}
+                  </span>
+                </div>
+                <div class="font-display font-bold text-base text-white">Watch YouTube Together</div>
+                <p class="mt-1.5 text-xs text-slate-300 leading-relaxed">
+                  Paste any YouTube link and watch in frame-accurate sync with live reactions &amp; chat.
+                </p>
+              </button>
+
+              <!-- Card B: Listen to Music Together -->
+              <button type="button" onclick="selectRoomActivity('music')" class="text-left p-5 rounded-2xl border transition-all ${
+                isMusic
+                  ? 'border-[#A832F7] bg-gradient-to-br from-[#6320EE]/25 via-[#A832F7]/15 to-transparent shadow-[0_0_28px_rgba(168,50,247,0.3)]'
+                  : showValidationError
+                    ? 'border-[#FF3399]/60 bg-white/[0.04] hover:bg-white/[0.07]'
+                    : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'
+              }">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="w-11 h-11 rounded-xl ${isMusic ? 'kivo-gradient-bg text-white' : 'bg-white/10 text-[#A832F7]'} flex items-center justify-center">
+                    <i data-lucide="headphones" class="w-6 h-6"></i>
+                  </div>
+                  <span class="w-5 h-5 rounded-full border ${isMusic ? 'border-[#A832F7] bg-[#A832F7]' : 'border-white/25'} flex items-center justify-center">
+                    ${isMusic ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>' : ''}
+                  </span>
+                </div>
+                <div class="font-display font-bold text-base text-white">Listen to Music Together</div>
+                <p class="mt-1.5 text-xs text-slate-300 leading-relaxed">
+                  Share playlists, queue tracks, and vibe to the exact same beat together.
+                </p>
+              </button>
+            </div>
+
+            <!-- Modal Inline Validation Alert -->
+            <div id="modal-activity-error" role="alert" class="${showValidationError ? 'flex' : 'hidden'} mt-3 px-3.5 py-2.5 rounded-xl bg-[#FF3399]/15 border border-[#FF3399]/50 text-xs font-semibold text-pink-200 items-center gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-[#FF3399] shrink-0"></i>
+              <span>Please select whether you want to <strong>watch videos</strong> or <strong>listen to music</strong> before creating a room.</span>
+            </div>
+          </div>
+
+          <!-- Room Details Form -->
+          <form onsubmit="handleCreateRoomSubmit(event)" class="space-y-4 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Your Nickname *</label>
+                <input id="create-nickname" type="text" required placeholder="e.g. Aarav" class="w-full px-4 py-3 rounded-xl bg-black/70 border border-white/15 focus:border-[#FF3399] text-sm text-white placeholder-slate-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Room Name (Optional)</label>
+                <input id="create-roomname" type="text" placeholder="${dynamicRoomPlaceholder}" class="w-full px-4 py-3 rounded-xl bg-black/70 border border-white/15 focus:border-[#A832F7] text-sm text-white placeholder-slate-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                ${dynamicMediaLabel}
+              </label>
+              <input id="create-media-input" type="text" placeholder="${dynamicMediaPlaceholder}" class="w-full px-4 py-3 rounded-xl bg-black/70 border border-white/15 focus:border-[#FF3399] text-sm text-white placeholder-slate-500 focus:outline-none" />
+            </div>
+
+            <button type="submit" class="w-full py-4 rounded-2xl kivo-gradient-bg-hover font-display font-bold text-base text-white shadow-lg flex items-center justify-center gap-2">
+              <span>${submitBtnLabel}</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+          </form>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function selectRoomActivity(type) {
+      selectedActivity = type;
+      selectHeroActivity(type); // keep hero pill state synced as well
+      renderCreateStepOne(false);
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function handleCreateRoomSubmit(e) {
+      e.preventDefault();
+      if (!selectedActivity) {
+        const savedNickname = document.getElementById('create-nickname')?.value || '';
+        const savedRoomname = document.getElementById('create-roomname')?.value || '';
+        const savedMedia = document.getElementById('create-media-input')?.value || '';
+        renderCreateStepOne(true);
+        if (document.getElementById('create-nickname')) document.getElementById('create-nickname').value = savedNickname;
+        if (document.getElementById('create-roomname')) document.getElementById('create-roomname').value = savedRoomname;
+        if (document.getElementById('create-media-input')) document.getElementById('create-media-input').value = savedMedia;
+        return;
+      }
+
+      const nickname = document.getElementById('create-nickname').value.trim() || 'Host';
+      const defaultRoom = selectedActivity === 'video' ? 'Movie Night ❤️' : 'Late Night Vibes 🎵';
+      const roomName = document.getElementById('create-roomname').value.trim() || defaultRoom;
+      const mediaInput = document.getElementById('create-media-input').value.trim();
+      const roomCode = generateRoomCode();
+
+      renderLiveRoomSimulation({
+        roomCode,
+        roomName,
+        nickname,
+        mode: selectedActivity,
+        media: mediaInput || (selectedActivity === 'video' ? 'Cozy Rainy Café Jazz & YouTube Watch Party' : 'Midnight Synth & Lo-Fi Beats Together'),
+        isHost: true
+      });
+    }
+
+    // JOIN A ROOM MODAL
+    function openJoinRoomModal(prefillCode) {
+      const cleanCode = (prefillCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      const chars = cleanCode.padEnd(6, ' ').split('');
+
+      modalBody.innerHTML = `
+        <div class="space-y-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-bold uppercase tracking-wider text-[#A832F7]">
+              <i data-lucide="door-open" class="w-3.5 h-3.5"></i> Join a Loved One's Room
+            </span>
+            <h3 class="mt-3 font-display font-extrabold text-2xl sm:text-3xl text-white">
+              Enter Room Code
+            </h3>
+            <p class="mt-1.5 text-sm text-slate-400">
+              Type the 6-character code shared with you to join their synced video or music session.
+            </p>
+          </div>
+
+          <form onsubmit="handleJoinRoomSubmit(event)" class="space-y-5">
+            <!-- 6 Auto-Advancing Code Boxes -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-semibold text-slate-300">Room Code *</label>
+                <button type="button" onclick="fillSampleRoomCode()" class="text-xs font-semibold text-[#FF3399] hover:underline">
+                  Try Sample Room (KIVO26)
+                </button>
+              </div>
+              <div class="grid grid-cols-6 gap-2 sm:gap-3" id="code-boxes-container">
+                ${chars.map((ch, idx) => `
+                  <input
+                    type="text"
+                    maxlength="1"
+                    value="${ch === ' ' ? '' : ch}"
+                    data-idx="${idx}"
+                    oninput="handleCodeBoxInput(this, ${idx})"
+                    onkeydown="handleCodeBoxKeydown(event, this, ${idx})"
+                    class="code-box w-full h-13 sm:h-14 text-center rounded-xl bg-black/75 border border-white/15 focus:border-[#FF3399] font-mono font-extrabold text-xl text-white uppercase focus:outline-none transition-colors"
+                  />
+                `).join('')}
+              </div>
+              <p id="join-error-msg" class="text-xs text-rose-400 mt-2 hidden">Please enter all 6 characters of the room code.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Your Nickname *</label>
+              <input id="join-nickname" type="text" required placeholder="e.g. Priya" class="w-full px-4 py-3 rounded-xl bg-black/70 border border-white/15 focus:border-[#A832F7] text-sm text-white placeholder-slate-500 focus:outline-none" />
+            </div>
+
+            <button type="submit" class="w-full py-4 rounded-2xl kivo-gradient-bg-hover font-display font-bold text-base text-white shadow-lg flex items-center justify-center gap-2">
+              <span>Enter Synced Room</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+          </form>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+
+      // Focus first empty box
+      const boxes = document.querySelectorAll('.code-box');
+      for (const box of boxes) {
+        if (!box.value) {
+          box.focus();
+          break;
+        }
+      }
+    }
+
+    function handleCodeBoxInput(el, idx) {
+      el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (el.value && idx < 5) {
+        const next = document.querySelector(`.code-box[data-idx="${idx + 1}"]`);
+        if (next) next.focus();
+      }
+    }
+
+    function handleCodeBoxKeydown(e, el, idx) {
+      if (e.key === 'Backspace' && !el.value && idx > 0) {
+        const prev = document.querySelector(`.code-box[data-idx="${idx - 1}"]`);
+        if (prev) prev.focus();
+      }
+    }
+
+    function fillSampleRoomCode() {
+      const sample = 'KIVO26'.split('');
+      document.querySelectorAll('.code-box').forEach((box, idx) => {
+        box.value = sample[idx];
+      });
+      const nick = document.getElementById('join-nickname');
+      if (nick && !nick.value) nick.value = 'Priya';
+    }
+
+    function handleJoinRoomSubmit(e) {
+      e.preventDefault();
+      const boxes = Array.from(document.querySelectorAll('.code-box'));
+      const code = boxes.map(b => b.value.trim()).join('');
+      const errEl = document.getElementById('join-error-msg');
+
+      if (code.length < 6) {
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      const nickname = document.getElementById('join-nickname').value.trim() || 'Guest';
+      renderLiveRoomSimulation({
+        roomCode: code,
+        roomName: code === 'KIVO26' ? 'Starlight Lounge ❤️' : `Synced Room #${code}`,
+        nickname,
+        mode: code === 'KIVO26' ? 'music' : 'video',
+        media: code === 'KIVO26' ? 'Late Night Lo-Fi & Chill Beats (Synced with Aarav)' : 'YouTube Watch Party Stream',
+        isHost: false
+      });
+    }
+
+    // LIVE ROOM SIMULATION VIEW (Inside Modal after Create or Join)
+    function renderLiveRoomSimulation({ roomCode, roomName, nickname, mode, media, isHost }) {
+      const inviteLink = `https://yoyosync.ai.studio/room/${roomCode}`;
+      const isVideo = mode === 'video';
+
+      modalBody.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pr-8">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                ${isHost ? 'Room Created & Live' : 'Connected to Synced Room'}
+              </span>
+              <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white mt-0.5">${roomName}</h3>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-black/70 border border-[#FF3399]/40 font-mono text-sm font-extrabold tracking-widest text-pink-300">
+              ${roomCode}
+            </div>
+          </div>
+
+          <!-- Share Invite Box -->
+          <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="truncate">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Share this link with your loved one</div>
+              <div id="invite-link-text" class="text-xs font-mono text-white truncate mt-0.5">${inviteLink}</div>
+            </div>
+            <button type="button" onclick="copyInviteLink('${inviteLink}')" id="copy-invite-btn" class="px-4 py-2 rounded-xl kivo-gradient-bg text-xs font-bold text-white shrink-0 flex items-center justify-center gap-1.5 hover:opacity-95 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Invite</span>
+            </button>
+          </div>
+
+          <!-- Mini Synced Player -->
+          <div class="relative rounded-2xl bg-gradient-to-br from-[#190B30] via-[#0B0B13] to-[#26091F] border border-white/15 p-5 text-center space-y-3 overflow-hidden">
+            <div id="modal-reactions-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 border border-white/10 text-[11px] font-semibold text-pink-300">
+              <i data-lucide="${isVideo ? 'youtube' : 'music'}" class="w-3.5 h-3.5"></i>
+              <span>${isVideo ? 'Watching YouTube Together' : 'Listening to Music Together'}</span>
+            </div>
+
+            <div class="font-display font-bold text-base text-white px-2">${media}</div>
+            <p class="text-xs text-slate-300">
+              Joined as <strong class="text-white">${nickname}</strong> • Sync latency: <span class="text-emerald-400 font-mono">8ms</span>
+            </p>
+
+            <!-- Send Live Hearts inside Room -->
+            <div class="pt-2 flex items-center justify-center gap-2.5">
+              <button type="button" onclick="spawnModalHeart('❤️')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-[#FF3399]/30 border border-white/15 text-sm transition active:scale-95">❤️ Send Love</button>
+              <button type="button" onclick="spawnModalHeart('🎵')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-[#A832F7]/30 border border-white/15 text-sm transition active:scale-95">🎵 Vibe</button>
+              <button type="button" onclick="spawnModalHeart('🔥')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-[#6320EE]/30 border border-white/15 text-sm transition active:scale-95">🔥 Lit</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+            <button type="button" onclick="openCreateRoomModal(null)" class="hover:text-white underline">← Create another room</button>
+            <button type="button" onclick="closeRoomModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold">Done</button>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function copyInviteLink(link) {
+      const btn = document.getElementById('copy-invite-btn');
+      const tempInput = document.createElement('input');
+      tempInput.value = link;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i><span>Copied!</span>`;
+      lucide.createIcons();
+      setTimeout(() => {
+        btn.innerHTML = `<i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Invite</span>`;
+        lucide.createIcons();
+      }, 2000);
+    }
+
+    function spawnModalHeart(emoji) {
+      const layer = document.getElementById('modal-reactions-layer');
+      if (!layer) return;
+      const el = document.createElement('div');
+      el.className = 'reaction-particle absolute bottom-6 text-2xl select-none';
+      el.style.left = `${Math.floor(20 + Math.random() * 60)}%`;
+      el.textContent = emoji;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1600);
+    }
+
+    function closeRoomModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeRoomModal();
+    });
+  </script>
+</body>
+</html>

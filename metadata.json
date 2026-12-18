@@ -1,0 +1,12 @@
+{
+  "name": "Kivo Sync",
+  "description": "Low-latency WebRTC screen sharing and synchronized YouTube room watch party with sub-second playback sync, room consistency, and real-time chat.",
+  "requestFramePermissions": [
+    "display-capture",
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
