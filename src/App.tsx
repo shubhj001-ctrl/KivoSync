@@ -2020,7 +2020,7 @@ export default function App() {
         <FloatingReactionsOverlay reactions={floatingReactions} />
 
         {/* Video / Music / Browser Section */}
-        <div className={`w-full flex flex-col bg-canvas overflow-hidden relative ${
+        <div className={`w-full flex flex-col bg-canvas overflow-hidden relative min-h-0 ${
           isMobileLandscape || isFullscreen || currentMode === 'music' ? 'flex-1 h-full w-full' : 'md:flex-1 flex-shrink-0 md:flex-shrink'
         }`}>
           {currentMode === 'youtube' ? (

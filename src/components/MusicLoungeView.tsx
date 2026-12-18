@@ -9,22 +9,15 @@ import {
   Volume1,
   VolumeX,
   Search,
-  Clock,
   ListMusic,
   Disc3,
   Plus,
   Check,
-  Headphones,
-  Compass,
   X,
   ChevronRight,
   Loader2,
-  Globe,
   MessageSquare,
-  AudioLines,
   Music2,
-  Radio,
-  Sparkles,
   RefreshCw,
   AlertCircle,
   Users,
@@ -94,19 +87,23 @@ interface MusicLoungeViewProps {
   onRespondJoinRequest?: (requestId: string, approved: boolean) => void;
 }
 
-type VisualizerStyle = 'bars' | 'wave' | 'mirror';
 type MobileTab = 'player' | 'search' | 'queue' | 'chat' | 'users';
 
 const GENRE_FILTERS = ['All', 'Lo-Fi', 'Synthwave', 'Pop', 'Hip-Hop', 'Acoustic', 'EDM'];
 
-const VIZ_LABELS: Record<VisualizerStyle, string> = {
-  bars: 'Bars',
-  wave: 'Wave',
-  mirror: 'Mirror',
-};
+/**
+ * Tiny 3-bar minimal playing indicator (no boxed container, inline with track artist).
+ */
+const PlayingBarsIndicator: React.FC = () => (
+  <span className="inline-flex items-end gap-[2px] h-3 shrink-0" aria-hidden="true">
+    <span className="w-[2px] bg-coral rounded-full eq-bar" style={{ animationDelay: '0ms' }} />
+    <span className="w-[2px] bg-coral rounded-full eq-bar" style={{ animationDelay: '220ms' }} />
+    <span className="w-[2px] bg-coral rounded-full eq-bar" style={{ animationDelay: '440ms' }} />
+  </span>
+);
 
 /**
- * Resilient artwork component with sunlit natural fallback (never displays broken image frames).
+ * Clean square artwork component with subtle vinyl/music fallback.
  */
 const TrackArtwork: React.FC<{
   src?: string;
@@ -114,8 +111,7 @@ const TrackArtwork: React.FC<{
   className?: string;
   iconSize?: string;
   isLarge?: boolean;
-  isPlaying?: boolean;
-}> = ({ src, alt, className = '', iconSize = 'w-6 h-6', isLarge = false, isPlaying = false }) => {
+}> = ({ src, alt, className = '', iconSize = 'w-6 h-6', isLarge = false }) => {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -130,29 +126,13 @@ const TrackArtwork: React.FC<{
       >
         <div
           className="absolute inset-0 pointer-events-none"
-          style={{
-            background: 'var(--palette-artwork-fallback)',
-          }}
+          style={{ background: 'var(--palette-artwork-fallback)' }}
         />
-        {isLarge && (
-          <>
-            <div className="absolute w-[74%] h-[74%] rounded-full border border-border pointer-events-none" />
-            <div className="absolute w-[48%] h-[48%] rounded-full border border-coral/25 pointer-events-none" />
-          </>
+        {isLarge ? (
+          <Disc3 className="relative z-10 w-12 h-12 text-ink-subtle/70" strokeWidth={1.35} />
+        ) : (
+          <Music2 className={`relative z-10 text-ink-subtle ${iconSize}`} />
         )}
-        <div
-          className={`relative z-10 flex items-center justify-center rounded-xl bg-surface/90 border border-border text-coral ${
-            isLarge ? 'w-16 h-16' : 'w-full h-full border-0 bg-transparent'
-          }`}
-        >
-          {isPlaying ? (
-            <AudioLines className={iconSize} />
-          ) : isLarge ? (
-            <Headphones className={iconSize} />
-          ) : (
-            <Music2 className={iconSize} />
-          )}
-        </div>
       </div>
     );
   }
@@ -172,7 +152,7 @@ const TrackArtwork: React.FC<{
 };
 
 /**
- * Native-app styled custom slider backed by theme CSS variables.
+ * Sleek hairline scrubber / volume slider.
  */
 const CustomSlider: React.FC<{
   value: number;
@@ -199,21 +179,21 @@ const CustomSlider: React.FC<{
 
   return (
     <div
-      className={`relative flex-1 h-7 flex items-center select-none group ${
-        disabled ? 'opacity-45 cursor-default' : 'cursor-pointer'
+      className={`relative flex-1 h-6 flex items-center select-none group ${
+        disabled ? 'opacity-40 cursor-default' : 'cursor-pointer'
       }`}
     >
-      <div className="w-full h-1.5 rounded-full bg-surface-elevated border border-border/70 overflow-hidden">
+      <div className="w-full h-1 rounded-full bg-surface-elevated overflow-hidden">
         <div
           className="h-full rounded-full transition-[width] duration-100"
           style={{ width: `${percent}%`, backgroundColor: fillColor }}
         />
       </div>
       <div
-        className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-surface border-2 shadow-sm pointer-events-none transition-transform duration-150 ${
-          disabled ? 'scale-90' : 'group-hover:scale-125 group-active:scale-135'
+        className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-ink shadow-sm pointer-events-none transition-transform duration-150 ${
+          disabled ? 'opacity-0' : 'opacity-90 group-hover:scale-125 group-active:scale-135'
         }`}
-        style={{ left: `${percent}%`, borderColor: fillColor }}
+        style={{ left: `${percent}%` }}
       />
       <input
         type="range"
@@ -280,12 +260,12 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
   const [addedToast, setAddedToast] = useState<string | null>(null);
   const [buzzedUserIds, setBuzzedUserIds] = useState<Record<string, boolean>>({});
 
-  const isCurrentUserAdmin = Boolean(isHost || currentUser?.isAdmin || currentUser?.isHost || currentUser?.isCreator);
+  const isCurrentUserAdmin = Boolean(
+    isHost || currentUser?.isAdmin || currentUser?.isHost || currentUser?.isCreator
+  );
 
   const [desktopTab, setDesktopTab] = useState<'gallery' | 'queue' | 'users'>('gallery');
   const [mobileTab, setMobileTab] = useState<MobileTab>('player');
-  const [vizStyle, setVizStyle] = useState<VisualizerStyle>('bars');
-  const [bassScale, setBassScale] = useState(1);
 
   const [searchResults, setSearchResults] = useState<MusicTrack[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -302,9 +282,6 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
 
   const playerRef = useRef<any>(null);
   const playerInitializedRef = useRef<boolean>(false);
-  const desktopCanvasRef = useRef<HTMLCanvasElement>(null);
-  const mobileCanvasRef = useRef<HTMLCanvasElement>(null);
-  const animationFrameRef = useRef<number | null>(null);
   const lastForcedSeekRef = useRef<number>(0);
 
   const isHostRef = useRef(isHost);
@@ -317,11 +294,6 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
   onRemoveFromQueueRef.current = onRemoveFromQueue;
   const volumeRef = useRef(volume);
   volumeRef.current = volume;
-
-  const numBars = 40;
-  const currentBarsRef = useRef<number[]>(new Array(numBars).fill(0.08));
-  const peakBarsRef = useRef<number[]>(new Array(numBars).fill(0.08));
-  const peakHoldRef = useRef<number[]>(new Array(numBars).fill(0));
 
   const hasTrack = Boolean(youtubeState.videoId && youtubeState.videoId.trim().length > 0);
   const isPlaying = hasTrack && youtubeState.state === 'playing';
@@ -451,7 +423,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
   const fetchSimilarSongsRef = useRef(fetchSimilarSongs);
   fetchSimilarSongsRef.current = fetchSimilarSongs;
 
-  // Automatically suggest 3 similar songs via Gemini whenever the music queue becomes empty
+  // Automatically suggest 3 similar songs when the queue becomes empty
   useEffect(() => {
     const wasNonEmpty = prevQueueLengthRef.current > 0;
     prevQueueLengthRef.current = musicQueue.length;
@@ -580,8 +552,9 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
 
               try {
                 if (typeof event.target.unMute === 'function') event.target.unMute();
-                if (typeof event.target.setVolume === 'function')
+                if (typeof event.target.setVolume === 'function') {
                   event.target.setVolume(volumeRef.current);
+                }
               } catch {}
 
               if (youtubeState.currentTime > 0 && typeof event.target.seekTo === 'function') {
@@ -594,7 +567,6 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                   try {
                     const st = event.target.getPlayerState?.();
                     if (st !== 1 && st !== 3) {
-                      // Fall back to muted autoplay on mobile browsers, then invite user to tap for audio
                       try {
                         if (typeof event.target.mute === 'function') event.target.mute();
                         event.target.playVideo();
@@ -620,7 +592,6 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                 }
               }
 
-              // Auto-advance queue when track ends, or trigger Gemini suggestions when empty
               if (event.data === 0) {
                 const q = musicQueueRef.current;
                 if (q.length > 0 && isHostRef.current) {
@@ -647,12 +618,12 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
               }
               if (isHostRef.current && musicQueueRef.current.length > 0) {
                 const nextTrack = musicQueueRef.current[0];
-                setAddedToast('Track unavailable — skipping to next...');
+                setAddedToast('Track unavailable — skipping to next');
                 setTimeout(() => setAddedToast(null), 2400);
                 onRemoveFromQueueRef.current(0);
                 onPlayTrackRef.current(nextTrack);
               } else {
-                setAudioError('Audio stream unavailable for this track. Tap Retry or pick another song.');
+                setAudioError('Track audio unavailable');
               }
             },
           },
@@ -755,7 +726,6 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
         lastAppliedSyncVersionRef.current = version;
       }
 
-      // If another admin explicitly sought/controlled the track, snap immediately without cooldown
       if (isNewExplicitSync && youtubeState.updatedBy !== currentUser?.id) {
         lastForcedSeekRef.current = Date.now();
         setCurrentLocalTime(targetTime);
@@ -806,172 +776,6 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
     return () => clearInterval(interval);
   }, [isPlaying, duration]);
 
-  // Hi-DPI Audio Frequency Visualizer Engine synchronized with live room mood CSS tokens
-  useEffect(() => {
-    let phase = 0;
-    const currentBars = currentBarsRef.current;
-    const peakBars = peakBarsRef.current;
-    const peakHold = peakHoldRef.current;
-
-    const render = () => {
-      const canvases = [desktopCanvasRef.current, mobileCanvasRef.current].filter(
-        Boolean
-      ) as HTMLCanvasElement[];
-
-      if (canvases.length === 0) {
-        animationFrameRef.current = requestAnimationFrame(render);
-        return;
-      }
-
-      const computed = getComputedStyle(canvases[0]);
-      const accentColor = computed.getPropertyValue('--palette-coral').trim() || '#FF5533';
-      const secondaryColor = computed.getPropertyValue('--palette-slate').trim() || '#71717A';
-      const peakColor = computed.getPropertyValue('--palette-ink').trim() || '#FAFAFA';
-
-      phase += isPlaying ? 0.075 : 0.012;
-      let bassSum = 0;
-
-      for (let i = 0; i < numBars; i++) {
-        const norm = i / numBars;
-        if (isPlaying) {
-          const bassWave = Math.sin(phase * 1.7 + norm * 4.2) * 0.42;
-          const midWave = Math.cos(phase * 2.5 - norm * 8.5) * 0.28;
-          const highWave = Math.sin(phase * 3.9 + norm * 11) * 0.18;
-          const pulse = Math.sin(phase * 0.95) * 0.22;
-          const weight = 1.1 - Math.pow(norm, 0.72) * 0.55;
-          const micro = (Math.sin(phase * 4.6 + i * 2.1) + 1) * 0.12;
-
-          const target = Math.max(
-            0.1,
-            Math.min(0.95, (0.36 + bassWave + midWave + highWave + pulse + micro) * weight)
-          );
-          currentBars[i] += (target - currentBars[i]) * 0.24;
-          if (i < 6) bassSum += currentBars[i];
-        } else {
-          const idle = Math.sin(phase + norm * Math.PI * 2) * 0.04 + 0.09;
-          currentBars[i] += (idle - currentBars[i]) * 0.1;
-        }
-
-        if (currentBars[i] > peakBars[i]) {
-          peakBars[i] = currentBars[i];
-          peakHold[i] = 14;
-        } else if (peakHold[i] > 0) {
-          peakHold[i]--;
-        } else {
-          peakBars[i] = Math.max(currentBars[i], peakBars[i] - 0.015);
-        }
-      }
-
-      const avgBass = bassSum / 6;
-      setBassScale(isPlaying ? Math.min(1.022, 1 + avgBass * 0.025) : 1);
-
-      canvases.forEach((canvas) => {
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
-
-        if (vizStyle === 'bars') {
-          const gap = 4;
-          const barW = Math.max(3, (w - (numBars - 1) * gap) / numBars);
-
-          for (let i = 0; i < numBars; i++) {
-            const x = i * (barW + gap);
-            const barH = Math.max(3, h * currentBars[i] * 0.88);
-            const y = h - barH;
-
-            const grad = ctx.createLinearGradient(0, y, 0, h);
-            grad.addColorStop(0, accentColor);
-            grad.addColorStop(1, secondaryColor);
-
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.roundRect(x, y, barW, barH, [3, 3, 1.5, 1.5]);
-            ctx.fill();
-
-            if (isPlaying) {
-              const peakY = h - h * peakBars[i] * 0.88;
-              ctx.globalAlpha = 0.55;
-              ctx.fillStyle = peakColor;
-              ctx.beginPath();
-              ctx.roundRect(x, Math.max(1, peakY - 4), barW, 1.5, 1);
-              ctx.fill();
-              ctx.globalAlpha = 1;
-            }
-          }
-        } else if (vizStyle === 'wave') {
-          const step = w / (numBars - 1);
-
-          ctx.beginPath();
-          for (let i = 0; i < numBars; i++) {
-            const x = i * step;
-            const amp = (currentBars[i] - 0.45) * (h * 0.78);
-            const y = h / 2 + amp;
-            if (i === 0) ctx.moveTo(x, y);
-            else {
-              const px = (i - 1) * step;
-              const py = h / 2 + (currentBars[i - 1] - 0.45) * (h * 0.78);
-              ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
-            }
-          }
-          ctx.strokeStyle = accentColor;
-          ctx.lineWidth = 2.2;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-
-          ctx.beginPath();
-          for (let i = 0; i < numBars; i++) {
-            const x = i * step;
-            const amp = (currentBars[i] - 0.45) * (h * 0.44);
-            const y = h / 2 - amp;
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.globalAlpha = 0.45;
-          ctx.strokeStyle = secondaryColor;
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-        } else {
-          const center = w / 2;
-          const half = Math.floor(numBars / 2);
-          const gap = 3.5;
-          const barW = Math.max(3, (center - 6 - half * gap) / half);
-
-          for (let i = 0; i < half; i++) {
-            const barH = Math.max(4, h * currentBars[i] * 0.85);
-            const y = (h - barH) / 2;
-
-            const grad = ctx.createLinearGradient(0, y, 0, y + barH);
-            grad.addColorStop(0, accentColor);
-            grad.addColorStop(0.5, secondaryColor);
-            grad.addColorStop(1, accentColor);
-            ctx.fillStyle = grad;
-
-            const leftX = center - 4 - (i + 1) * (barW + gap);
-            const rightX = center + 4 + i * (barW + gap);
-
-            ctx.beginPath();
-            ctx.roundRect(leftX, y, barW, barH, 2.5);
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.roundRect(rightX, y, barW, barH, 2.5);
-            ctx.fill();
-          }
-        }
-      });
-
-      animationFrameRef.current = requestAnimationFrame(render);
-    };
-
-    render();
-    return () => {
-      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
-    };
-  }, [isPlaying, vizStyle, moodTheme]);
-
   const showToast = (msg: string) => {
     setAddedToast(msg);
     setTimeout(() => setAddedToast(null), 2400);
@@ -985,7 +789,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
 
   const handleQueueSong = (track: MusicTrack) => {
     onAddToQueue(track);
-    showToast(`Added to queue`);
+    showToast('Added to queue');
   };
 
   const handleQueueAllSuggestions = () => {
@@ -1000,7 +804,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
         genre: track.genre,
       });
     });
-    showToast(`Added ${suggestedTracks.length} similar songs to queue`);
+    showToast(`Added ${suggestedTracks.length} songs to queue`);
   };
 
   const handleTogglePlay = () => {
@@ -1027,7 +831,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
       onRemoveFromQueue(0);
       onPlayTrack(nextTrack);
     } else {
-      showToast('Queue is empty — search to add tracks');
+      showToast('Queue is empty');
     }
   };
 
@@ -1094,11 +898,6 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
     onControl({ action: 'seek', time: target });
   };
 
-  const cycleVisualizer = () => {
-    const styles: VisualizerStyle[] = ['bars', 'wave', 'mirror'];
-    setVizStyle(styles[(styles.indexOf(vizStyle) + 1) % styles.length]);
-  };
-
   const handleResyncAudio = () => {
     unlockAudio();
     setAudioError(null);
@@ -1120,7 +919,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
       } else if (youtubeState.state === 'paused' && typeof player.pauseVideo === 'function') {
         player.pauseVideo();
       }
-      showToast('Audio resynced with room');
+      showToast('Synced with room');
     } catch {}
   };
 
@@ -1150,8 +949,8 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
   const progressPercent = duration > 0 ? Math.min(100, (currentLocalTime / duration) * 100) : 0;
 
   return (
-    <div className="flex-1 w-full h-full flex flex-col bg-canvas text-ink overflow-hidden relative select-none transition-colors duration-200">
-      {/* Permanently hidden off-screen YouTube audio engine (audio-only Music Lounge) */}
+    <div className="flex-1 w-full h-full min-h-0 flex flex-col bg-canvas text-ink overflow-hidden relative select-none transition-colors duration-200">
+      {/* Off-screen YouTube audio engine */}
       <div
         className="fixed -bottom-12 -right-12 w-1 h-1 opacity-0 pointer-events-none overflow-hidden"
         aria-hidden="true"
@@ -1160,72 +959,57 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
       </div>
 
       {/* =====================================================================
-          DESKTOP LAYOUT (lg and up: >= 1024px)
+          DESKTOP LAYOUT (>= 1024px) — Minimalist Now Playing Deck + Right Library
       ===================================================================== */}
       <div className="hidden lg:flex flex-1 min-h-0 overflow-hidden">
-        {/* Desktop Left: Album-Art Studio Deck */}
-        <div className="w-[400px] xl:w-[440px] shrink-0 border-r border-border flex flex-col justify-between p-6 overflow-y-auto bg-surface relative">
-          {/* Subtle Top Role & Visualizer Mode Bar */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-coral shrink-0">
-                <Radio className="w-3.5 h-3.5" />
-              </div>
-              <span className="text-xs font-medium text-ink-muted truncate">
-                {isHost ? 'Host Deck' : `Synced · ${hostName}`}
-              </span>
-            </div>
-
-            <div className="flex items-center bg-surface-elevated p-0.5 rounded-lg border border-border shrink-0">
-              {(['bars', 'wave', 'mirror'] as VisualizerStyle[]).map((style) => (
-                <button
-                  key={style}
-                  type="button"
-                  onClick={() => setVizStyle(style)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
-                    vizStyle === style
-                      ? 'bg-surface text-ink shadow-xs'
-                      : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  {VIZ_LABELS[style]}
-                </button>
-              ))}
-            </div>
+        {/* Left: Calm Minimalist Player */}
+        <div className="w-[380px] xl:w-[420px] shrink-0 border-r border-border flex flex-col justify-between p-7 overflow-y-auto bg-surface relative">
+          {/* Subtle top role indicator */}
+          <div className="flex items-center justify-between text-xs text-ink-muted shrink-0">
+            <span className="truncate">
+              {isHost ? 'Host Player' : `Synced with ${hostName}`}
+            </span>
+            {hasTrack && (
+              <button
+                type="button"
+                onClick={handleResyncAudio}
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink-muted hover:text-ink transition-colors cursor-pointer"
+                title="Resync audio with room"
+              >
+                <RefreshCw className="w-3 h-3" />
+                <span>Resync</span>
+              </button>
+            )}
           </div>
 
-          {/* Center Artwork Showcase & Visualizer */}
-          <div className="flex flex-col items-center my-auto py-5 space-y-5">
-            <div className="relative w-64 h-64 xl:w-72 xl:h-72 flex items-center justify-center">
+          {/* Center Artwork & Track Info */}
+          <div className="my-auto py-6 flex flex-col items-center">
+            <div className="relative w-60 h-60 xl:w-68 xl:h-68 flex items-center justify-center">
               <div
-                className="absolute -inset-4 rounded-[32px] opacity-45 blur-2xl pointer-events-none transition-transform duration-300"
+                aria-hidden="true"
+                className={`absolute inset-2 rounded-3xl blur-2xl pointer-events-none transition-opacity duration-500 ${
+                  isPlaying ? 'opacity-40' : 'opacity-15'
+                }`}
                 style={{
                   background: isPlaying
                     ? 'var(--palette-glow-playing)'
                     : 'var(--palette-glow-idle)',
-                  transform: `scale(${bassScale})`,
                 }}
               />
               <AnimatePresence mode="wait">
                 <motion.div
                   key={youtubeState.videoId || 'empty-art'}
-                  initial={{ opacity: 0, scale: 0.94 }}
+                  initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative w-full h-full rounded-2xl overflow-hidden border border-border shadow-2xl shadow-black/25 dark:shadow-black/60"
-                  style={{
-                    transform: `scale(${bassScale})`,
-                    transition: 'transform 160ms ease-out',
-                  }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative w-full h-full rounded-2xl overflow-hidden border border-border shadow-2xl shadow-black/30 dark:shadow-black/60"
                 >
                   <TrackArtwork
                     src={currentArtworkUrl}
-                    alt={hasTrack ? youtubeState.videoTitle : 'Ready to play music'}
+                    alt={hasTrack ? youtubeState.videoTitle : 'No track playing'}
                     className="w-full h-full"
-                    iconSize="w-9 h-9"
                     isLarge
-                    isPlaying={isPlaying}
                   />
 
                   {requiresUserInteraction && hasTrack && (
@@ -1234,64 +1018,62 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                       onClick={unlockAudio}
                       className="absolute inset-0 bg-black/65 backdrop-blur-xs flex flex-col items-center justify-center gap-2 cursor-pointer"
                     >
-                      <div className="w-12 h-12 rounded-full bg-coral text-white flex items-center justify-center shadow-lg">
+                      <div className="w-11 h-11 rounded-full bg-coral text-white flex items-center justify-center shadow-lg">
                         <Volume2 className="w-5 h-5" />
                       </div>
-                      <span className="text-xs font-semibold text-white">Tap to Enable Audio</span>
+                      <span className="text-xs font-semibold text-white">Tap for Audio</span>
                     </button>
                   )}
                 </motion.div>
               </AnimatePresence>
             </div>
 
-            {/* Dedicated Frequency Visualizer Band */}
-            <div className="w-full max-w-[320px] h-11 px-3 py-1.5 rounded-xl bg-canvas border border-border flex items-center justify-center">
-              <canvas
-                ref={desktopCanvasRef}
-                width={300}
-                height={34}
-                className="w-full h-full block"
-              />
-            </div>
-
-            {/* Track Title & Artist (or Clean Empty State) */}
-            <div className="w-full text-center px-2 space-y-1">
+            {/* Track Meta (Left-aligned like Apple Music / Spotify) */}
+            <div className="w-full max-w-[272px] mt-6">
               {hasTrack ? (
-                <>
-                  <h2 className="font-display text-lg font-bold tracking-tight text-ink leading-snug line-clamp-2">
+                <div className="space-y-1 text-left">
+                  <h2 className="font-display text-lg font-bold tracking-tight text-ink leading-snug line-clamp-1">
                     {youtubeState.videoTitle || 'Untitled Track'}
                   </h2>
-                  <p className="text-xs font-medium text-ink-muted truncate">
-                    {youtubeState.videoAuthor || 'YouTube Music'}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h2 className="font-display text-lg font-bold tracking-tight text-ink">No Track Playing</h2>
-                  <p className="text-xs text-ink-muted">
-                    Search any song on the right to start listening together.
-                  </p>
-                  <div className="pt-2">
+                  <div className="flex items-center gap-2 text-xs text-ink-muted">
+                    {isPlaying && <PlayingBarsIndicator />}
+                    <span className="truncate">{youtubeState.videoAuthor || 'YouTube Music'}</span>
+                  </div>
+                  {audioError && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setDesktopTab('gallery');
-                        setTimeout(() => desktopSearchInputRef.current?.focus(), 60);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-coral hover:bg-coral-hover text-white text-xs font-semibold transition-all active:scale-95 cursor-pointer"
+                      onClick={handleRetryAudio}
+                      className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-coral hover:underline cursor-pointer"
                     >
-                      <Search className="w-3.5 h-3.5" />
-                      <span>Search Songs</span>
+                      <AlertCircle className="w-3 h-3" />
+                      <span>{audioError} · Tap to retry</span>
                     </button>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="font-display text-base font-bold text-ink">Nothing playing</h2>
+                    <p className="text-xs text-ink-muted">Pick a song to begin</p>
                   </div>
-                </>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDesktopTab('gallery');
+                      setTimeout(() => desktopSearchInputRef.current?.focus(), 60);
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-coral hover:bg-coral-hover text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                  >
+                    Browse
+                  </button>
+                </div>
               )}
             </div>
           </div>
 
-          {/* Bottom Controls */}
-          <div className="space-y-4">
-            <div className="space-y-1">
+          {/* Bottom Scrubber, Transport & Volume */}
+          <div className="w-full max-w-[300px] mx-auto space-y-4 shrink-0">
+            <div className="space-y-0.5">
               <CustomSlider
                 value={currentLocalTime}
                 max={duration > 0 ? duration : 100}
@@ -1301,22 +1083,21 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                 fillColor="var(--palette-coral)"
                 ariaLabel="Track progress"
               />
-              <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-ink-muted">
+              <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-ink-subtle">
                 <span>{formatTime(currentLocalTime)}</span>
                 <span>{duration > 0 ? formatTime(duration) : hasTrack ? 'LIVE' : '0:00'}</span>
               </div>
             </div>
 
-            {/* Transport Controls */}
-            <div className="flex items-center justify-center gap-6">
+            <div className="flex items-center justify-center gap-7">
               <button
                 type="button"
                 onClick={handleRewind}
                 disabled={!isHost || !hasTrack}
-                className="w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-elevated border border-transparent hover:border-border disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-90 cursor-pointer"
+                className="w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title="Rewind 10 seconds"
               >
-                <SkipBack className="w-4.5 h-4.5" />
+                <SkipBack className="w-5 h-5" />
               </button>
 
               <motion.button
@@ -1325,7 +1106,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                 whileTap={isHost && hasTrack ? { scale: 0.94 } : undefined}
                 onClick={handleTogglePlay}
                 disabled={!isHost || !hasTrack}
-                className="w-13 h-13 rounded-full bg-coral hover:bg-coral-hover text-white flex items-center justify-center shadow-lg shadow-coral/20 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="w-13 h-13 rounded-full bg-coral hover:bg-coral-hover text-white flex items-center justify-center shadow-lg shadow-coral/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title={isPlaying ? 'Pause' : 'Play'}
               >
                 {isPlaying ? (
@@ -1339,27 +1120,27 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                 type="button"
                 onClick={handleSkipNext}
                 disabled={!isHost || musicQueue.length === 0}
-                className="w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-elevated border border-transparent hover:border-border disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-90 cursor-pointer"
+                className="w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title="Next in queue"
               >
-                <SkipForward className="w-4.5 h-4.5" />
+                <SkipForward className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Custom Volume Slider */}
-            <div className="flex items-center gap-3 pt-1">
+            {/* Minimal Volume Row */}
+            <div className="flex items-center gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={handleToggleMute}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors cursor-pointer shrink-0"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink transition-colors cursor-pointer shrink-0"
                 title={isMuted ? 'Unmute' : 'Mute'}
               >
                 {isMuted || volume === 0 ? (
-                  <VolumeX className="w-4 h-4" />
+                  <VolumeX className="w-3.5 h-3.5" />
                 ) : volume < 50 ? (
-                  <Volume1 className="w-4 h-4" />
+                  <Volume1 className="w-3.5 h-3.5" />
                 ) : (
-                  <Volume2 className="w-4 h-4" />
+                  <Volume2 className="w-3.5 h-3.5" />
                 )}
               </button>
               <CustomSlider
@@ -1369,127 +1150,75 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                 fillColor="var(--palette-ink)"
                 ariaLabel="Volume"
               />
-              <span className="text-[11px] font-mono tabular-nums text-ink-muted w-8 text-right">
-                {isMuted ? '0%' : `${volume}%`}
-              </span>
             </div>
-
-            {/* Empty-Queue Gemini Picks Strip */}
-            <AnimatePresence>
-              {musicQueue.length === 0 &&
-                lastPlayedTrack &&
-                (isLoadingSuggestions || suggestedTracks.length > 0 || suggestionsError) && (
-                  <motion.button
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 6 }}
-                    type="button"
-                    onClick={() => setDesktopTab('queue')}
-                    className="w-full mt-1 px-3 py-2.5 rounded-xl bg-surface-elevated hover:border-ink/30 border border-border flex items-center justify-between gap-2.5 transition-all active:scale-[0.99] cursor-pointer text-left"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-7 h-7 rounded-lg bg-coral/12 text-coral flex items-center justify-center shrink-0">
-                        {isLoadingSuggestions ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <Sparkles className="w-3.5 h-3.5" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-ink truncate">
-                          {isLoadingSuggestions
-                            ? 'Finding 3 similar songs...'
-                            : suggestionsError
-                              ? 'Similar song picks unavailable'
-                              : `Queue empty · ${suggestedTracks.length} similar picks`}
-                        </p>
-                        <p className="text-[11px] text-ink-muted truncate">
-                          Based on {suggestionsSeedTitle || lastPlayedTrack.title}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-ink-subtle shrink-0" />
-                  </motion.button>
-                )}
-            </AnimatePresence>
           </div>
         </div>
 
-        {/* Desktop Right: Search, Queue, Users */}
+        {/* Right: Clean Search, Queue & People */}
         <div className="flex-1 flex flex-col bg-canvas overflow-hidden min-h-0">
-          <div className="px-4 py-2.5 border-b border-border bg-surface/80 flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-1 bg-surface-elevated p-0.5 rounded-lg border border-border">
+          <div className="px-5 py-3 border-b border-border bg-surface/60 flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-6 text-xs font-medium">
               <button
                 type="button"
                 onClick={() => setDesktopTab('gallery')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                className={`pb-0.5 transition-colors cursor-pointer whitespace-nowrap border-b-2 ${
                   desktopTab === 'gallery'
-                    ? 'bg-surface text-ink shadow-xs'
-                    : 'text-ink-muted hover:text-ink'
+                    ? 'text-ink border-coral font-semibold'
+                    : 'text-ink-muted hover:text-ink border-transparent'
                 }`}
               >
-                <Compass className={`w-3.5 h-3.5 ${desktopTab === 'gallery' ? 'text-coral' : ''}`} />
-                <span>Search Music</span>
+                Search
               </button>
 
               <button
                 type="button"
                 onClick={() => setDesktopTab('queue')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                className={`pb-0.5 transition-colors cursor-pointer whitespace-nowrap border-b-2 flex items-center gap-1.5 ${
                   desktopTab === 'queue'
-                    ? 'bg-surface text-ink shadow-xs'
-                    : 'text-ink-muted hover:text-ink'
+                    ? 'text-ink border-coral font-semibold'
+                    : 'text-ink-muted hover:text-ink border-transparent'
                 }`}
               >
-                <ListMusic className={`w-3.5 h-3.5 ${desktopTab === 'queue' ? 'text-coral' : ''}`} />
                 <span>Queue</span>
-                {musicQueue.length > 0 ? (
-                  <span className="text-[10px] font-mono tabular-nums text-coral font-bold">
-                    ({musicQueue.length})
+                {musicQueue.length > 0 && (
+                  <span className="text-[11px] font-mono tabular-nums text-coral">
+                    {musicQueue.length}
                   </span>
-                ) : (
-                  suggestedTracks.length > 0 && (
-                    <span
-                      className="w-1.5 h-1.5 rounded-full bg-coral"
-                      aria-label="Similar picks ready"
-                    />
-                  )
                 )}
               </button>
 
               <button
                 type="button"
                 onClick={() => setDesktopTab('users')}
-                className={`relative px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                className={`pb-0.5 transition-colors cursor-pointer whitespace-nowrap border-b-2 flex items-center gap-1.5 ${
                   desktopTab === 'users'
-                    ? 'bg-surface text-ink shadow-xs'
-                    : 'text-ink-muted hover:text-ink'
+                    ? 'text-ink border-coral font-semibold'
+                    : 'text-ink-muted hover:text-ink border-transparent'
                 }`}
               >
-                <Users className={`w-3.5 h-3.5 ${desktopTab === 'users' ? 'text-coral' : ''}`} />
-                <span>Users</span>
-                <span className="px-1.5 py-0.2 rounded bg-canvas text-[10px] font-mono tabular-nums text-ink-muted border border-border">
+                <span>People</span>
+                <span className="text-[11px] font-mono tabular-nums text-ink-subtle">
                   {participants.length}
                 </span>
                 {pendingRequests && pendingRequests.length > 0 && isHost && (
-                  <span className="w-2 h-2 rounded-full bg-coral" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-coral" />
                 )}
               </button>
             </div>
           </div>
 
           <AnimatePresence mode="wait">
-            {/* Desktop Search Gallery Tab */}
+            {/* Desktop Search */}
             {desktopTab === 'gallery' && (
               <motion.div
                 key="desktop-gallery"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
                 className="flex-1 flex flex-col min-h-0 overflow-hidden"
               >
-                <div className="p-4 border-b border-border space-y-3 shrink-0 bg-surface/40">
+                <div className="px-5 py-4 border-b border-border space-y-3 shrink-0">
                   <form onSubmit={handleSearchSubmit} className="relative flex items-center">
                     {isSearching ? (
                       <Loader2 className="w-4 h-4 text-coral animate-spin absolute left-3.5 pointer-events-none" />
@@ -1501,8 +1230,8 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                       type="text"
                       value={searchQuery}
                       onChange={(e) => handleSearchChange(e.target.value)}
-                      placeholder="Search any song, artist, or paste a YouTube link..."
-                      className="w-full h-10 pl-10 pr-24 rounded-xl bg-surface-elevated border border-border text-ink text-xs sm:text-sm focus:outline-none focus:border-ink/40 transition-colors placeholder:text-ink-subtle"
+                      placeholder="Search songs, artists, or paste a YouTube link..."
+                      className="w-full h-10 pl-10 pr-20 rounded-xl bg-surface border border-border text-ink text-xs sm:text-sm focus:outline-none focus:border-ink/35 transition-colors placeholder:text-ink-subtle"
                     />
                     <div className="absolute right-1.5 flex items-center gap-1">
                       {searchQuery && (
@@ -1512,7 +1241,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                             setSearchQuery('');
                             executeSearch('', selectedGenre);
                           }}
-                          className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface cursor-pointer"
+                          className="p-1.5 rounded-lg text-ink-muted hover:text-ink cursor-pointer"
                           title="Clear search"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -1520,9 +1249,9 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                       )}
                       <button
                         type="submit"
-                        className="px-3 py-1.5 rounded-lg bg-coral hover:bg-coral-hover text-white text-xs font-semibold transition-all active:scale-95 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-coral hover:bg-coral-hover text-white text-xs font-semibold transition-colors cursor-pointer"
                       >
-                        Search
+                        Go
                       </button>
                     </div>
                   </form>
@@ -1533,10 +1262,10 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                         key={genre}
                         type="button"
                         onClick={() => setSelectedGenre(genre)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer border ${
+                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                           selectedGenre === genre
-                            ? 'bg-ink text-canvas border-ink'
-                            : 'bg-surface border-border text-ink-muted hover:text-ink'
+                            ? 'bg-ink text-canvas'
+                            : 'text-ink-muted hover:text-ink hover:bg-surface'
                         }`}
                       >
                         {genre}
@@ -1545,25 +1274,14 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                   </div>
                 </div>
 
-                <div className="flex-1 p-4 overflow-y-auto space-y-2">
-                  <div className="flex items-center justify-between text-xs text-ink-muted px-1">
-                    <span className="flex items-center gap-1.5 font-semibold text-ink">
-                      <Globe className="w-3.5 h-3.5 text-coral" />
-                      {searchQuery.trim() ? `Results for "${searchQuery}"` : 'Trending & Recommended'}
-                    </span>
-                    <span className="font-mono tabular-nums text-[11px]">{searchResults.length} tracks</span>
-                  </div>
-
+                <div className="flex-1 px-5 py-3 overflow-y-auto divide-y divide-border/60">
                   {isSearching
                     ? Array.from({ length: 6 }).map((_, i) => (
-                        <div
-                          key={i}
-                          className="flex items-center gap-3 p-3 rounded-xl bg-surface border border-border animate-pulse"
-                        >
-                          <div className="w-11 h-11 rounded-lg bg-surface-elevated" />
+                        <div key={i} className="flex items-center gap-3 py-3 animate-pulse">
+                          <div className="w-10 h-10 rounded-lg bg-surface" />
                           <div className="flex-1 space-y-2">
-                            <div className="h-3.5 w-2/3 rounded bg-surface-elevated" />
-                            <div className="h-2.5 w-1/3 rounded bg-surface-elevated" />
+                            <div className="h-3.5 w-2/3 rounded bg-surface" />
+                            <div className="h-2.5 w-1/3 rounded bg-surface" />
                           </div>
                         </div>
                       ))
@@ -1572,21 +1290,27 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                         return (
                           <div
                             key={track.id}
-                            className={`flex items-center justify-between gap-3 p-2.5 rounded-xl border transition-colors ${
-                              isCurrent
-                                ? 'bg-coral/10 border-coral/40'
-                                : 'bg-surface hover:border-ink/25 border-border'
-                            }`}
+                            className="flex items-center justify-between gap-3 py-2.5 px-2 -mx-2 rounded-xl hover:bg-surface/70 transition-colors group"
                           >
-                            <div className="flex items-center gap-3 min-w-0">
+                            <div
+                              onClick={() => {
+                                if (isHost) handlePlaySong(track);
+                                else handleQueueSong(track);
+                              }}
+                              className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
+                            >
                               <TrackArtwork
                                 src={track.thumbnail}
                                 alt={track.title}
-                                className="w-11 h-11 rounded-lg shrink-0"
+                                className="w-10 h-10 rounded-lg shrink-0"
                                 iconSize="w-4 h-4"
                               />
                               <div className="min-w-0">
-                                <h4 className="text-xs font-semibold text-ink truncate">
+                                <h4
+                                  className={`text-xs sm:text-[13px] font-semibold truncate ${
+                                    isCurrent ? 'text-coral' : 'text-ink'
+                                  }`}
+                                >
                                   {track.title}
                                 </h4>
                                 <p className="text-[11px] text-ink-muted truncate font-mono tabular-nums">
@@ -1596,22 +1320,22 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-1.5 shrink-0">
+                            <div className="flex items-center gap-1 shrink-0">
                               {isHost && (
                                 <button
                                   type="button"
                                   onClick={() => handlePlaySong(track)}
-                                  className="px-3 py-1.5 rounded-lg bg-coral hover:bg-coral-hover text-white text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                                  className="p-2 rounded-lg text-ink-muted hover:text-coral hover:bg-surface-elevated transition-colors cursor-pointer"
+                                  title={isCurrent ? 'Playing' : 'Play now'}
                                 >
-                                  <Play className="w-3 h-3 fill-current" />
-                                  <span>{isCurrent ? 'Playing' : 'Play'}</span>
+                                  <Play className="w-3.5 h-3.5 fill-current" />
                                 </button>
                               )}
 
                               <button
                                 type="button"
                                 onClick={() => handleQueueSong(track)}
-                                className="p-2 rounded-lg bg-surface-elevated hover:border-ink/30 border border-border text-ink transition-all active:scale-95 cursor-pointer"
+                                className="p-2 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
                                 title="Add to queue"
                               >
                                 <Plus className="w-4 h-4" />
@@ -1624,258 +1348,220 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
               </motion.div>
             )}
 
-            {/* Desktop Queue Tab */}
+            {/* Desktop Queue */}
             {desktopTab === 'queue' && (
               <motion.div
                 key="desktop-queue"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                className="flex-1 p-4 overflow-y-auto space-y-2"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="flex-1 px-5 py-4 overflow-y-auto"
               >
                 {musicQueue.length === 0 ? (
                   lastPlayedTrack ? (
-                    <div className="space-y-4">
-                      {/* Compact Empty Queue Notice */}
-                      <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-surface border border-border">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-ink-muted shrink-0">
-                            <ListMusic className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-ink">Queue is empty</p>
-                            <p className="text-[11px] text-ink-muted truncate">
-                              Queue a recommended track below or search for more.
-                            </p>
-                          </div>
+                    <div className="space-y-5">
+                      <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
+                        <div className="min-w-0">
+                          <h3 className="text-xs font-semibold text-ink truncate">
+                            Up Next Suggestions
+                          </h3>
+                          <p className="text-[11px] text-ink-muted truncate">
+                            Based on {suggestionsSeedTitle || lastPlayedTrack.title}
+                          </p>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setDesktopTab('gallery')}
-                          className="px-3 py-1.5 rounded-lg bg-surface-elevated hover:border-ink/30 border border-border text-ink text-xs font-semibold cursor-pointer transition-colors shrink-0"
-                        >
-                          Search
-                        </button>
-                      </div>
 
-                      {/* Similar Songs Section */}
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2 px-1">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <Sparkles className="w-4 h-4 text-coral shrink-0" />
-                            <div className="min-w-0">
-                              <h3 className="text-xs font-bold text-ink truncate">
-                                Similar to {suggestionsSeedTitle || lastPlayedTrack.title}
-                              </h3>
-                              <p className="text-[11px] text-ink-muted">
-                                3 curated picks based on your last played track
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {suggestedTracks.length > 0 && !isLoadingSuggestions && (
-                              <button
-                                type="button"
-                                onClick={handleQueueAllSuggestions}
-                                className="px-3 py-1.5 rounded-lg bg-coral hover:bg-coral-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                                <span>Queue All</span>
-                              </button>
-                            )}
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {suggestedTracks.length > 0 && !isLoadingSuggestions && (
                             <button
                               type="button"
-                              onClick={() => fetchSimilarSongs(lastPlayedTrack, true)}
-                              disabled={isLoadingSuggestions}
-                              className="p-2 rounded-lg bg-surface hover:bg-surface-elevated border border-border text-ink-muted hover:text-ink disabled:opacity-50 cursor-pointer transition-colors"
-                              title="Refresh similar songs"
+                              onClick={handleQueueAllSuggestions}
+                              className="px-3 py-1.5 rounded-lg bg-coral hover:bg-coral-hover text-white text-xs font-semibold cursor-pointer transition-colors"
                             >
-                              <RefreshCw
-                                className={`w-3.5 h-3.5 ${isLoadingSuggestions ? 'animate-spin' : ''}`}
-                              />
+                              Queue All
                             </button>
-                          </div>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => fetchSimilarSongs(lastPlayedTrack, true)}
+                            disabled={isLoadingSuggestions}
+                            className="p-1.5 rounded-lg text-ink-muted hover:text-ink disabled:opacity-50 cursor-pointer"
+                            title="Refresh suggestions"
+                          >
+                            <RefreshCw
+                              className={`w-3.5 h-3.5 ${isLoadingSuggestions ? 'animate-spin' : ''}`}
+                            />
+                          </button>
                         </div>
+                      </div>
 
-                        {isLoadingSuggestions ? (
-                          <div className="space-y-2">
-                            {[0, 1, 2].map((i) => (
-                              <div
-                                key={i}
-                                className="flex items-center gap-3 p-3 rounded-xl bg-surface border border-border animate-pulse"
-                              >
-                                <div className="w-11 h-11 rounded-lg bg-surface-elevated shrink-0" />
-                                <div className="flex-1 space-y-2">
-                                  <div className="h-3.5 w-2/3 rounded bg-surface-elevated" />
-                                  <div className="h-2.5 w-1/2 rounded bg-surface-elevated" />
+                      {isLoadingSuggestions ? (
+                        <div className="space-y-3">
+                          {[0, 1, 2].map((i) => (
+                            <div key={i} className="flex items-center gap-3 py-2 animate-pulse">
+                              <div className="w-10 h-10 rounded-lg bg-surface shrink-0" />
+                              <div className="flex-1 space-y-2">
+                                <div className="h-3.5 w-2/3 rounded bg-surface" />
+                                <div className="h-2.5 w-1/2 rounded bg-surface" />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : suggestionsError ? (
+                        <div className="py-8 text-center space-y-2.5">
+                          <p className="text-xs text-ink-muted">{suggestionsError}</p>
+                          <button
+                            type="button"
+                            onClick={() => fetchSimilarSongs(lastPlayedTrack, true)}
+                            className="px-3.5 py-1.5 rounded-lg bg-coral text-white text-xs font-semibold cursor-pointer"
+                          >
+                            Try Again
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="divide-y divide-border/60">
+                          {suggestedTracks.map((track) => (
+                            <div
+                              key={track.id}
+                              className="flex items-center justify-between gap-3 py-2.5"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <TrackArtwork
+                                  src={track.thumbnail}
+                                  alt={track.title}
+                                  className="w-10 h-10 rounded-lg shrink-0"
+                                  iconSize="w-4 h-4"
+                                />
+                                <div className="min-w-0">
+                                  <h4 className="text-xs font-semibold text-ink truncate">
+                                    {track.title}
+                                  </h4>
+                                  <p className="text-[11px] text-ink-muted truncate font-mono tabular-nums">
+                                    {track.artist}
+                                    {track.duration ? ` · ${track.duration}` : ''}
+                                  </p>
                                 </div>
                               </div>
-                            ))}
-                          </div>
-                        ) : suggestionsError ? (
-                          <div className="p-4 rounded-xl bg-surface border border-coral/35 flex items-start gap-3">
-                            <AlertCircle className="w-4 h-4 text-coral shrink-0 mt-0.5" />
-                            <div className="flex-1 min-w-0 space-y-2">
-                              <p className="text-xs text-ink leading-relaxed">
-                                {suggestionsError}
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() => fetchSimilarSongs(lastPlayedTrack, true)}
-                                className="px-3 py-1.5 rounded-lg bg-coral hover:bg-coral-hover text-white text-xs font-semibold cursor-pointer transition-colors"
-                              >
-                                Try Again
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="space-y-2">
-                            {suggestedTracks.map((track) => (
-                              <div
-                                key={track.id}
-                                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-surface hover:border-ink/25 border border-border transition-colors"
-                              >
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <TrackArtwork
-                                    src={track.thumbnail}
-                                    alt={track.title}
-                                    className="w-11 h-11 rounded-lg shrink-0"
-                                    iconSize="w-4 h-4"
-                                  />
-                                  <div className="min-w-0">
-                                    <h4 className="text-xs font-semibold text-ink truncate">
-                                      {track.title}
-                                    </h4>
-                                    <p className="text-[11px] text-ink-muted truncate font-mono tabular-nums">
-                                      {track.artist}
-                                      {track.duration ? ` · ${track.duration}` : ''}
-                                    </p>
-                                    <p className="text-[11px] text-ink-subtle truncate mt-0.5">
-                                      {track.reason}
-                                    </p>
-                                  </div>
-                                </div>
 
-                                <div className="flex items-center gap-1.5 shrink-0">
-                                  {isHost && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handlePlaySong(track)}
-                                      className="p-2 rounded-lg bg-coral hover:bg-coral-hover text-white transition-all active:scale-95 cursor-pointer"
-                                      title="Play now"
-                                    >
-                                      <Play className="w-3.5 h-3.5 fill-current" />
-                                    </button>
-                                  )}
+                              <div className="flex items-center gap-1 shrink-0">
+                                {isHost && (
                                   <button
                                     type="button"
-                                    onClick={() => handleQueueSong(track)}
-                                    className="p-2 rounded-lg bg-surface-elevated hover:border-ink/30 border border-border text-ink transition-all active:scale-95 cursor-pointer"
-                                    title="Add to queue"
+                                    onClick={() => handlePlaySong(track)}
+                                    className="p-2 rounded-lg text-ink-muted hover:text-coral hover:bg-surface transition-colors cursor-pointer"
+                                    title="Play now"
                                   >
-                                    <Plus className="w-4 h-4" />
+                                    <Play className="w-3.5 h-3.5 fill-current" />
                                   </button>
-                                </div>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleQueueSong(track)}
+                                  className="p-2 rounded-lg text-ink-muted hover:text-ink hover:bg-surface transition-colors cursor-pointer"
+                                  title="Add to queue"
+                                >
+                                  <Plus className="w-4 h-4" />
+                                </button>
                               </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-3">
-                      <div className="w-12 h-12 rounded-xl bg-surface-elevated border border-border flex items-center justify-center text-coral">
-                        <ListMusic className="w-6 h-6" />
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-sm font-semibold text-ink">Queue is clear</p>
-                        <p className="text-xs text-ink-muted">
-                          Add tracks from Search to line up songs for the room.
-                        </p>
-                      </div>
+                    <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-2.5">
+                      <ListMusic className="w-7 h-7 text-ink-subtle" strokeWidth={1.5} />
+                      <p className="text-sm font-semibold text-ink">Queue is empty</p>
+                      <p className="text-xs text-ink-muted">
+                        Search tracks to line up songs for the room.
+                      </p>
                       <button
                         type="button"
                         onClick={() => setDesktopTab('gallery')}
-                        className="px-4 py-2 rounded-lg bg-coral hover:bg-coral-hover text-white text-xs font-semibold cursor-pointer transition-all active:scale-95"
+                        className="mt-1 px-4 py-2 rounded-lg bg-coral hover:bg-coral-hover text-white text-xs font-semibold cursor-pointer transition-colors"
                       >
                         Browse Music
                       </button>
                     </div>
                   )
                 ) : (
-                  musicQueue.map((track, idx) => (
-                    <div
-                      key={`${track.id}-${idx}`}
-                      className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-surface border border-border"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-5 text-center text-xs font-mono tabular-nums text-ink-subtle font-semibold">
-                          {idx + 1}
-                        </span>
-                        <TrackArtwork
-                          src={track.thumbnail}
-                          alt={track.title}
-                          className="w-11 h-11 rounded-lg shrink-0"
-                          iconSize="w-4 h-4"
-                        />
-                        <div className="min-w-0">
-                          <h4 className="text-xs font-semibold text-ink truncate">
-                            {track.title}
-                          </h4>
-                          <p className="text-[11px] text-ink-muted truncate">{track.artist}</p>
+                  <div className="divide-y divide-border/60">
+                    {musicQueue.map((track, idx) => (
+                      <div
+                        key={`${track.id}-${idx}`}
+                        className="flex items-center justify-between gap-3 py-2.5"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="w-5 text-center text-xs font-mono tabular-nums text-ink-subtle">
+                            {idx + 1}
+                          </span>
+                          <TrackArtwork
+                            src={track.thumbnail}
+                            alt={track.title}
+                            className="w-10 h-10 rounded-lg shrink-0"
+                            iconSize="w-4 h-4"
+                          />
+                          <div className="min-w-0">
+                            <h4 className="text-xs font-semibold text-ink truncate">
+                              {track.title}
+                            </h4>
+                            <p className="text-[11px] text-ink-muted truncate">{track.artist}</p>
+                          </div>
                         </div>
+                        {isHost && (
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onRemoveFromQueue(idx);
+                                handlePlaySong(track);
+                              }}
+                              className="p-2 rounded-lg text-ink-muted hover:text-coral hover:bg-surface transition-colors cursor-pointer"
+                              title="Play now"
+                            >
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onRemoveFromQueue(idx)}
+                              className="p-2 rounded-lg text-ink-muted hover:text-ink hover:bg-surface transition-colors cursor-pointer"
+                              title="Remove from queue"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        )}
                       </div>
-                      {isHost && (
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onRemoveFromQueue(idx);
-                              handlePlaySong(track);
-                            }}
-                            className="p-2 rounded-lg bg-coral hover:bg-coral-hover text-white cursor-pointer active:scale-95 transition-all"
-                            title="Play now"
-                          >
-                            <Play className="w-3.5 h-3.5 fill-current" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onRemoveFromQueue(idx)}
-                            className="p-2 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated cursor-pointer transition-colors"
-                            title="Remove from queue"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ))
+                    ))}
+                  </div>
                 )}
               </motion.div>
             )}
 
-            {/* Desktop Users Tab */}
+            {/* Desktop People */}
             {desktopTab === 'users' && (
               <motion.div
                 key="desktop-users"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                className="flex-1 p-4 overflow-y-auto space-y-4"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="flex-1 px-5 py-4 overflow-y-auto space-y-4"
               >
                 {pendingRequests && pendingRequests.length > 0 && isHost && (
                   <div className="p-3.5 rounded-xl bg-coral/10 border border-coral/35 space-y-2.5">
-                    <div className="flex items-center justify-between text-xs font-semibold text-ink">
-                      <span>Waiting to Join ({pendingRequests.length})</span>
-                      <span className="w-2 h-2 rounded-full bg-coral" />
+                    <div className="text-xs font-semibold text-ink">
+                      Waiting to Join ({pendingRequests.length})
                     </div>
-                    {pendingRequests.map(req => (
-                      <div key={req.id} className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-surface border border-border">
+                    {pendingRequests.map((req) => (
+                      <div
+                        key={req.id}
+                        className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-surface border border-border"
+                      >
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-lg bg-surface-elevated border border-border flex items-center justify-center font-bold text-xs">{req.name.charAt(0)}</div>
+                          <div className="w-8 h-8 rounded-lg bg-surface-elevated border border-border flex items-center justify-center font-bold text-xs">
+                            {req.name.charAt(0)}
+                          </div>
                           <span className="text-xs font-semibold text-ink">{req.name}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -1899,29 +1585,14 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                   </div>
                 )}
 
-                <div className="flex items-center justify-between pb-2 border-b border-border">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">Connected Users ({participants.length})</h3>
-                </div>
-
                 {currentUser && onSetAllowBuzz && (
-                  <div className="p-3 rounded-xl bg-surface border border-border flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
-                          currentUser.allowBuzz !== false
-                            ? 'bg-coral/12 border-coral/30 text-coral'
-                            : 'bg-surface-elevated border-border text-ink-muted'
-                        }`}
-                      >
-                        <Vibrate className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-ink truncate">Allow Buzzes</div>
-                        <div className="text-[11px] text-ink-muted truncate">
-                          {currentUser.allowBuzz !== false
-                            ? 'Others can buzz & vibrate your phone'
-                            : 'Buzz notifications disabled for you'}
-                        </div>
+                  <div className="flex items-center justify-between gap-3 py-2 border-b border-border">
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-ink">Allow Buzzes</div>
+                      <div className="text-[11px] text-ink-muted truncate">
+                        {currentUser.allowBuzz !== false
+                          ? 'Others can ping your screen'
+                          : 'Buzz alerts disabled'}
                       </div>
                     </div>
                     <button
@@ -1944,24 +1615,30 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  {participants.map(p => {
+                <div className="divide-y divide-border/60">
+                  {participants.map((p) => {
                     const isMe = p.id === currentUser?.id;
                     const isCreator = Boolean(p.isCreator);
                     const isAdmin = Boolean(p.isAdmin || p.isHost);
                     return (
-                      <div key={p.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-surface border border-border">
+                      <div key={p.id} className="flex items-center justify-between gap-3 py-2.5">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-lg bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-lg bg-surface border border-border flex items-center justify-center shrink-0">
                             <AvatarIcon name={p.avatar} className="text-lg" />
                           </div>
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-ink truncate">{p.name} {isMe ? '(You)' : ''}</div>
+                            <div className="text-xs font-semibold text-ink truncate">
+                              {p.name} {isMe ? '(You)' : ''}
+                            </div>
                             <div className="flex items-center gap-1.5 mt-0.5 text-[10px] font-mono tabular-nums text-ink-muted">
                               {isCreator ? (
-                                <span className="inline-flex items-center gap-1 font-semibold text-coral"><Crown className="w-3 h-3" /> Creator</span>
+                                <span className="inline-flex items-center gap-1 font-semibold text-coral">
+                                  <Crown className="w-3 h-3" /> Creator
+                                </span>
                               ) : isAdmin ? (
-                                <span className="inline-flex items-center gap-1 font-semibold text-ink"><ShieldCheck className="w-3 h-3 text-coral" /> Admin</span>
+                                <span className="inline-flex items-center gap-1 font-semibold text-ink">
+                                  <ShieldCheck className="w-3 h-3 text-coral" /> Admin
+                                </span>
                               ) : (
                                 <span>Member</span>
                               )}
@@ -1985,15 +1662,20 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                               }}
                               className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 transition border ${
                                 p.allowBuzz === false
-                                  ? 'bg-surface-elevated border-border text-ink-muted opacity-50 cursor-not-allowed'
+                                  ? 'bg-surface border-border text-ink-muted opacity-50 cursor-not-allowed'
                                   : buzzedUserIds[p.id]
                                   ? 'bg-coral text-white border-coral'
-                                  : 'bg-canvas hover:bg-coral/12 border-border text-ink hover:text-coral cursor-pointer'
+                                  : 'bg-surface hover:bg-coral/12 border-border text-ink hover:text-coral cursor-pointer'
                               }`}
-                              title={p.allowBuzz === false ? `${p.name} disabled buzzes` : `Buzz ${p.name}`}
                             >
                               <Vibrate className="w-3.5 h-3.5" />
-                              <span>{p.allowBuzz === false ? 'Buzz Off' : buzzedUserIds[p.id] ? 'Buzzed!' : 'Buzz'}</span>
+                              <span>
+                                {p.allowBuzz === false
+                                  ? 'Off'
+                                  : buzzedUserIds[p.id]
+                                  ? 'Buzzed'
+                                  : 'Buzz'}
+                              </span>
                             </button>
                           )}
                           {isCurrentUserAdmin && !isMe && !isCreator && onSetAdminAccess && (
@@ -2001,7 +1683,9 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                               type="button"
                               onClick={() => onSetAdminAccess(p.id, !isAdmin)}
                               className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
-                                isAdmin ? 'bg-surface-elevated border border-border text-ink' : 'bg-coral text-white'
+                                isAdmin
+                                  ? 'bg-surface border border-border text-ink'
+                                  : 'bg-coral text-white'
                               }`}
                             >
                               {isAdmin ? 'Revoke' : 'Make Admin'}
@@ -2010,8 +1694,10 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                           {isCurrentUserAdmin && !isMe && !isCreator && onKickParticipant && (
                             <button
                               type="button"
-                              onClick={() => onKickParticipant(p.id, p.name, 'Removed by room admin')}
-                              className="p-1.5 rounded-lg text-ink-muted hover:text-coral hover:bg-surface-elevated transition cursor-pointer"
+                              onClick={() =>
+                                onKickParticipant(p.id, p.name, 'Removed by room admin')
+                              }
+                              className="p-1.5 rounded-lg text-ink-muted hover:text-coral transition cursor-pointer"
                               title="Remove user"
                             >
                               <UserX className="w-4 h-4" />
@@ -2029,77 +1715,60 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
       </div>
 
       {/* =====================================================================
-          NATIVE MOBILE APP LAYOUT (< 1024px)
+          MOBILE LAYOUT (< 1024px) — Clean, Bounded, Zero-Overlap Music App
       ===================================================================== */}
       <div className="flex lg:hidden flex-1 flex-col min-h-0 overflow-hidden bg-canvas relative">
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
           <AnimatePresence mode="wait">
-            {/* TAB 1: NATIVE MUSIC PLAYER */}
+            {/* TAB 1: MINIMAL PLAYER */}
             {mobileTab === 'player' && (
               <motion.div
                 key="mobile-player"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="flex-1 flex flex-col justify-between px-5 pt-3 pb-4 overflow-y-auto bg-canvas"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16 }}
+                className="flex-1 min-h-0 flex flex-col justify-between px-6 pt-3 pb-4 overflow-hidden bg-canvas"
               >
-                {/* Top Status & Visualizer Mode Switcher */}
-                <div className="flex items-center justify-between gap-2 shrink-0">
+                {/* Quiet Top Status Bar (never clipped or overlapped) */}
+                <div className="flex items-center justify-between gap-2 shrink-0 h-7 relative z-10">
                   <span className="text-[11px] font-medium text-ink-muted truncate">
-                    {isHost ? 'Now Playing · Host' : `Listening · ${hostName}`}
+                    {isHost ? 'Music Lounge' : `Synced with ${hostName}`}
                   </span>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {hasTrack && (
-                      <button
-                        type="button"
-                        onClick={handleResyncAudio}
-                        className="px-2.5 py-1 rounded-lg bg-surface border border-border text-[11px] font-medium text-ink active:scale-95 transition-transform cursor-pointer flex items-center gap-1"
-                        title="Resync audio with room"
-                      >
-                        <RefreshCw className="w-3 h-3 text-coral" />
-                        <span>Resync</span>
-                      </button>
-                    )}
+                  {hasTrack && (
                     <button
                       type="button"
-                      onClick={cycleVisualizer}
-                      className="px-2.5 py-1 rounded-lg bg-surface border border-border text-[11px] font-medium text-ink active:scale-95 transition-transform cursor-pointer flex items-center gap-1.5 shrink-0"
-                      aria-label="Switch visualizer mode"
+                      onClick={handleResyncAudio}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted active:text-ink cursor-pointer shrink-0"
+                      title="Resync audio with room"
                     >
-                      <AudioLines className="w-3 h-3 text-coral" />
-                      <span>{VIZ_LABELS[vizStyle]}</span>
+                      <RefreshCw className="w-3 h-3 text-coral" />
+                      <span>Resync</span>
                     </button>
-                  </div>
+                  )}
                 </div>
 
-                {/* Center Square Album Art & Visualizer */}
-                <div className="flex-1 flex flex-col items-center justify-center py-3 min-h-[220px]">
-                  <div className="relative w-[min(68vw,272px)] aspect-square flex items-center justify-center">
+                {/* Bounded Center Artwork (scales safely to viewport height & width, zero overlap) */}
+                <div className="flex-1 min-h-0 flex items-center justify-center py-2 overflow-hidden">
+                  <div className="relative w-[min(58vw,31dvh,232px)] aspect-square shrink-0">
                     <div
-                      className="absolute -inset-3 rounded-[30px] opacity-45 blur-2xl pointer-events-none transition-transform duration-300"
+                      aria-hidden="true"
+                      className={`absolute inset-2 rounded-3xl blur-2xl pointer-events-none transition-opacity duration-500 ${
+                        isPlaying ? 'opacity-40' : 'opacity-15'
+                      }`}
                       style={{
                         background: isPlaying
                           ? 'var(--palette-glow-playing)'
                           : 'var(--palette-glow-idle)',
-                        transform: `scale(${bassScale})`,
                       }}
                     />
 
-                    <div
-                      className="relative w-full h-full rounded-2xl overflow-hidden border border-border shadow-2xl shadow-black/25 dark:shadow-black/60"
-                      style={{
-                        transform: `scale(${bassScale})`,
-                        transition: 'transform 160ms ease-out',
-                      }}
-                    >
+                    <div className="relative w-full h-full rounded-2xl overflow-hidden border border-border shadow-2xl shadow-black/30 dark:shadow-black/60">
                       <TrackArtwork
                         src={currentArtworkUrl}
-                        alt={hasTrack ? youtubeState.videoTitle : 'Ready to play music'}
+                        alt={hasTrack ? youtubeState.videoTitle : 'No track playing'}
                         className="w-full h-full"
-                        iconSize="w-9 h-9"
                         isLarge
-                        isPlaying={isPlaying}
                       />
 
                       {requiresUserInteraction && hasTrack && (
@@ -2108,7 +1777,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                           onClick={unlockAudio}
                           className="absolute inset-0 bg-black/65 backdrop-blur-xs flex flex-col items-center justify-center gap-2 cursor-pointer"
                         >
-                          <div className="w-12 h-12 rounded-full bg-coral text-white flex items-center justify-center shadow-lg">
+                          <div className="w-11 h-11 rounded-full bg-coral text-white flex items-center justify-center shadow-lg">
                             <Volume2 className="w-5 h-5" />
                           </div>
                           <span className="text-xs font-semibold text-white">Tap for Audio</span>
@@ -2116,78 +1785,63 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                       )}
                     </div>
                   </div>
-
-                  {/* Mobile Frequency Visualizer Band */}
-                  <div className="w-full max-w-[300px] h-9 mt-4 px-2.5 py-1 rounded-xl bg-surface border border-border flex items-center justify-center">
-                    <canvas
-                      ref={mobileCanvasRef}
-                      width={280}
-                      height={28}
-                      className="w-full h-full block"
-                    />
-                  </div>
                 </div>
 
-                {/* Track Info + Thumb-Zone Controls */}
-                <div className="w-full max-w-md mx-auto space-y-3.5 shrink-0">
+                {/* Track Info + Scrubber + Thumb-Zone Transport */}
+                <div className="w-full max-w-sm mx-auto space-y-3 shrink-0">
                   {hasTrack ? (
-                    <div className="flex items-start justify-between gap-3 px-0.5">
+                    <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="font-display text-lg font-bold tracking-tight text-ink leading-tight line-clamp-1">
+                        <h2 className="font-display text-lg font-bold tracking-tight text-ink leading-tight truncate">
                           {youtubeState.videoTitle || 'Untitled Track'}
                         </h2>
-                        <p className="text-xs font-medium text-ink-muted truncate mt-0.5">
-                          {youtubeState.videoAuthor || 'YouTube Music'}
-                        </p>
+                        <div className="flex items-center gap-2 mt-0.5 text-xs text-ink-muted">
+                          {isPlaying && <PlayingBarsIndicator />}
+                          <span className="truncate">
+                            {youtubeState.videoAuthor || 'YouTube Music'}
+                          </span>
+                        </div>
+                        {audioError && (
+                          <button
+                            type="button"
+                            onClick={handleRetryAudio}
+                            className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-coral cursor-pointer"
+                          >
+                            <AlertCircle className="w-3 h-3" />
+                            <span>{audioError} · Tap to retry</span>
+                          </button>
+                        )}
                       </div>
                       <button
                         type="button"
                         onClick={() => setMobileTab('search')}
-                        className="w-9 h-9 rounded-lg bg-surface border border-border text-ink flex items-center justify-center shrink-0 active:scale-95 transition-transform cursor-pointer"
-                        title="Search songs"
+                        className="w-10 h-10 rounded-full text-ink-muted active:text-ink hover:bg-surface flex items-center justify-center shrink-0 cursor-pointer"
+                        aria-label="Search songs"
                       >
-                        <Search className="w-4 h-4 text-coral" />
+                        <Search className="w-4.5 h-4.5" />
                       </button>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface border border-border">
+                    <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="text-sm font-bold text-ink">Ready to listen</h2>
+                        <h2 className="font-display text-base font-bold text-ink">
+                          Nothing playing
+                        </h2>
                         <p className="text-xs text-ink-muted truncate">
-                          Search YouTube to play the first song
+                          Search a song to start listening
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setMobileTab('search')}
-                        className="px-3.5 py-2 rounded-lg bg-coral active:bg-coral-hover text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer"
+                        className="px-4 py-2 rounded-lg bg-coral active:bg-coral-hover text-white text-xs font-semibold shrink-0 cursor-pointer"
                       >
-                        <Search className="w-3.5 h-3.5" />
-                        <span>Search</span>
+                        Search
                       </button>
                     </div>
                   )}
 
-                  {/* Audio Recovery Banner when a YouTube music stream fails */}
-                  {audioError && hasTrack && (
-                    <div className="p-2.5 rounded-xl bg-surface border border-coral/35 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <AlertCircle className="w-4 h-4 text-coral shrink-0" />
-                        <span className="text-[11px] font-medium text-ink truncate">
-                          {audioError}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleRetryAudio}
-                        className="px-2.5 py-1 rounded-lg bg-coral text-white text-[11px] font-semibold shrink-0 cursor-pointer"
-                      >
-                        Retry
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Custom Scrubber */}
+                  {/* Scrubber */}
                   <div className="space-y-0.5">
                     <CustomSlider
                       value={currentLocalTime}
@@ -2198,22 +1852,24 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                       fillColor="var(--palette-coral)"
                       ariaLabel="Track progress"
                     />
-                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-ink-muted">
+                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-ink-subtle">
                       <span>{formatTime(currentLocalTime)}</span>
-                      <span>{duration > 0 ? formatTime(duration) : hasTrack ? 'LIVE' : '0:00'}</span>
+                      <span>
+                        {duration > 0 ? formatTime(duration) : hasTrack ? 'LIVE' : '0:00'}
+                      </span>
                     </div>
                   </div>
 
-                  {/* Native Thumb-Zone Transport Controls */}
-                  <div className="flex items-center justify-center gap-8 py-0.5">
+                  {/* Clean Transport Controls */}
+                  <div className="flex items-center justify-center gap-8">
                     <button
                       type="button"
                       onClick={handleRewind}
                       disabled={!isHost || !hasTrack}
-                      className="w-11 h-11 rounded-full bg-surface active:scale-90 border border-border flex items-center justify-center text-ink disabled:opacity-35 disabled:cursor-not-allowed transition-transform cursor-pointer"
+                      className="w-11 h-11 rounded-full flex items-center justify-center text-ink-muted active:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                       title="Rewind 10 seconds"
                     >
-                      <SkipBack className="w-4.5 h-4.5" />
+                      <SkipBack className="w-5 h-5" />
                     </button>
 
                     <motion.button
@@ -2221,13 +1877,13 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                       whileTap={isHost && hasTrack ? { scale: 0.92 } : undefined}
                       onClick={handleTogglePlay}
                       disabled={!isHost || !hasTrack}
-                      className="w-15 h-15 rounded-full bg-coral text-white flex items-center justify-center shadow-xl shadow-coral/25 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                      className="w-14 h-14 rounded-full bg-coral text-white flex items-center justify-center shadow-lg shadow-coral/25 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                       title={isPlaying ? 'Pause' : 'Play'}
                     >
                       {isPlaying ? (
-                        <Pause className="w-6.5 h-6.5 fill-current" />
+                        <Pause className="w-6 h-6 fill-current" />
                       ) : (
-                        <Play className="w-6.5 h-6.5 fill-current ml-0.5" />
+                        <Play className="w-6 h-6 fill-current ml-0.5" />
                       )}
                     </motion.button>
 
@@ -2235,27 +1891,27 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                       type="button"
                       onClick={handleSkipNext}
                       disabled={!isHost || musicQueue.length === 0}
-                      className="w-11 h-11 rounded-full bg-surface active:scale-90 border border-border flex items-center justify-center text-ink disabled:opacity-35 disabled:cursor-not-allowed transition-transform cursor-pointer"
+                      className="w-11 h-11 rounded-full flex items-center justify-center text-ink-muted active:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                       title="Next in queue"
                     >
-                      <SkipForward className="w-4.5 h-4.5" />
+                      <SkipForward className="w-5 h-5" />
                     </button>
                   </div>
 
-                  {/* Sleek Custom Volume Row */}
-                  <div className="flex items-center gap-3 px-1">
+                  {/* Subtle Volume Row */}
+                  <div className="flex items-center gap-2.5">
                     <button
                       type="button"
                       onClick={handleToggleMute}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-muted active:text-ink shrink-0 cursor-pointer"
+                      className="w-7 h-7 flex items-center justify-center text-ink-muted active:text-ink shrink-0 cursor-pointer"
                       aria-label={isMuted ? 'Unmute' : 'Mute'}
                     >
                       {isMuted || volume === 0 ? (
-                        <VolumeX className="w-4 h-4" />
+                        <VolumeX className="w-3.5 h-3.5" />
                       ) : volume < 50 ? (
-                        <Volume1 className="w-4 h-4" />
+                        <Volume1 className="w-3.5 h-3.5" />
                       ) : (
-                        <Volume2 className="w-4 h-4" />
+                        <Volume2 className="w-3.5 h-3.5" />
                       )}
                     </button>
                     <CustomSlider
@@ -2265,42 +1921,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                       fillColor="var(--palette-ink)"
                       ariaLabel="Volume"
                     />
-                    <Volume2 className="w-4 h-4 text-ink-subtle shrink-0" />
                   </div>
-
-                  {/* Native Mobile Empty-Queue Picks Strip */}
-                  {musicQueue.length === 0 &&
-                    lastPlayedTrack &&
-                    (isLoadingSuggestions || suggestedTracks.length > 0 || suggestionsError) && (
-                      <button
-                        type="button"
-                        onClick={() => setMobileTab('queue')}
-                        className="w-full px-3 py-2.5 rounded-xl bg-surface active:bg-surface-elevated border border-border flex items-center justify-between gap-2.5 cursor-pointer text-left transition-colors"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-7 h-7 rounded-lg bg-coral/12 text-coral flex items-center justify-center shrink-0">
-                            {isLoadingSuggestions ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                              <Sparkles className="w-3.5 h-3.5" />
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-ink truncate">
-                              {isLoadingSuggestions
-                                ? 'Finding 3 similar songs...'
-                                : suggestionsError
-                                  ? 'Similar picks unavailable'
-                                  : `Queue empty · ${suggestedTracks.length} similar picks`}
-                            </p>
-                            <p className="text-[11px] text-ink-muted truncate">
-                              Tap to view &amp; queue
-                            </p>
-                          </div>
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-ink-subtle shrink-0" />
-                      </button>
-                    )}
                 </div>
               </motion.div>
             )}
@@ -2309,13 +1930,13 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
             {mobileTab === 'search' && (
               <motion.div
                 key="mobile-search"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
                 className="flex-1 flex flex-col min-h-0 overflow-hidden bg-canvas"
               >
-                <div className="px-4 pt-3 pb-3 border-b border-border space-y-2.5 shrink-0 bg-surface">
+                <div className="px-4 pt-3 pb-3 border-b border-border space-y-2.5 shrink-0">
                   <form onSubmit={handleSearchSubmit} className="relative flex items-center">
                     {isSearching ? (
                       <Loader2 className="w-4 h-4 text-coral animate-spin absolute left-3.5 pointer-events-none" />
@@ -2327,7 +1948,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                       value={searchQuery}
                       onChange={(e) => handleSearchChange(e.target.value)}
                       placeholder="Search songs, artists, or YouTube link"
-                      className="w-full h-10 pl-10 pr-20 rounded-xl bg-surface-elevated border border-border text-ink text-sm focus:border-ink/40 focus:outline-none placeholder:text-ink-subtle"
+                      className="w-full h-10 pl-10 pr-20 rounded-xl bg-surface border border-border text-ink text-sm focus:border-ink/35 focus:outline-none placeholder:text-ink-subtle"
                     />
                     <div className="absolute right-1.5 flex items-center gap-1">
                       {searchQuery && (
@@ -2357,10 +1978,10 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                         key={genre}
                         type="button"
                         onClick={() => setSelectedGenre(genre)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer border ${
+                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                           selectedGenre === genre
-                            ? 'bg-ink text-canvas border-ink'
-                            : 'bg-surface-elevated border-border text-ink-muted'
+                            ? 'bg-ink text-canvas'
+                            : 'text-ink-muted'
                         }`}
                       >
                         {genre}
@@ -2370,33 +1991,23 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                 </div>
 
                 <div
-                  className={`flex-1 px-4 pt-3 overflow-y-auto space-y-2 ${
+                  className={`flex-1 px-4 pt-2 overflow-y-auto divide-y divide-border/60 ${
                     hasTrack ? 'pb-24' : 'pb-6'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs text-ink-muted">
-                    <span className="font-semibold text-ink">
-                      {searchQuery.trim() ? `Results for "${searchQuery}"` : 'Recommended'}
-                    </span>
-                    <span className="font-mono tabular-nums text-[11px]">{searchResults.length}</span>
-                  </div>
-
                   {isSearching ? (
                     Array.from({ length: 6 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center gap-3 p-2.5 rounded-xl bg-surface border border-border animate-pulse"
-                      >
-                        <div className="w-11 h-11 rounded-lg bg-surface-elevated" />
+                      <div key={i} className="flex items-center gap-3 py-3 animate-pulse">
+                        <div className="w-11 h-11 rounded-lg bg-surface" />
                         <div className="flex-1 space-y-2">
-                          <div className="h-3.5 w-3/4 rounded bg-surface-elevated" />
-                          <div className="h-2.5 w-1/2 rounded bg-surface-elevated" />
+                          <div className="h-3.5 w-3/4 rounded bg-surface" />
+                          <div className="h-2.5 w-1/2 rounded bg-surface" />
                         </div>
                       </div>
                     ))
                   ) : searchResults.length === 0 ? (
                     <div className="py-12 text-center space-y-2">
-                      <Search className="w-8 h-8 text-ink-subtle mx-auto" />
+                      <Search className="w-7 h-7 text-ink-subtle mx-auto" />
                       <p className="text-sm font-semibold text-ink">No songs found</p>
                       <p className="text-xs text-ink-muted">
                         Try another song title, artist, or YouTube URL.
@@ -2408,11 +2019,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                       return (
                         <div
                           key={track.id}
-                          className={`flex items-center justify-between gap-3 p-2.5 rounded-xl border min-h-[64px] transition-colors ${
-                            isCurrent
-                              ? 'bg-coral/10 border-coral/40'
-                              : 'bg-surface border-border'
-                          }`}
+                          className="flex items-center justify-between gap-3 py-2.5 min-h-[60px]"
                         >
                           <div
                             onClick={() => {
@@ -2432,7 +2039,11 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                               iconSize="w-4 h-4"
                             />
                             <div className="min-w-0">
-                              <h4 className="text-sm font-semibold text-ink truncate">
+                              <h4
+                                className={`text-sm font-semibold truncate ${
+                                  isCurrent ? 'text-coral' : 'text-ink'
+                                }`}
+                              >
                                 {track.title}
                               </h4>
                               <p className="text-xs text-ink-muted truncate font-mono tabular-nums">
@@ -2442,7 +2053,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex items-center gap-1 shrink-0">
                             {isHost && (
                               <button
                                 type="button"
@@ -2450,7 +2061,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                                   handlePlaySong(track);
                                   setMobileTab('player');
                                 }}
-                                className="w-9 h-9 rounded-lg bg-coral active:bg-coral-hover text-white flex items-center justify-center cursor-pointer"
+                                className="w-9 h-9 rounded-lg text-ink-muted active:text-coral flex items-center justify-center cursor-pointer"
                                 title="Play now"
                               >
                                 <Play className="w-4 h-4 fill-current ml-0.5" />
@@ -2459,10 +2070,10 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                             <button
                               type="button"
                               onClick={() => handleQueueSong(track)}
-                              className="w-9 h-9 rounded-lg bg-surface-elevated border border-border text-ink flex items-center justify-center cursor-pointer"
+                              className="w-9 h-9 rounded-lg text-ink-muted active:text-ink flex items-center justify-center cursor-pointer"
                               title="Add to queue"
                             >
-                              <Plus className="w-4 h-4" />
+                              <Plus className="w-4.5 h-4.5" />
                             </button>
                           </div>
                         </div>
@@ -2477,15 +2088,15 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
             {mobileTab === 'queue' && (
               <motion.div
                 key="mobile-queue"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
                 className={`flex-1 px-4 pt-4 overflow-y-auto space-y-2 ${
                   hasTrack ? 'pb-24' : 'pb-6'
                 }`}
               >
-                <div className="flex items-center justify-between pb-2 border-b border-border">
+                <div className="flex items-center justify-between pb-2.5 border-b border-border">
                   <h2 className="text-sm font-bold text-ink">
                     Up Next {musicQueue.length > 0 ? `(${musicQueue.length})` : ''}
                   </h2>
@@ -2503,237 +2114,197 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
 
                 {musicQueue.length === 0 ? (
                   lastPlayedTrack ? (
-                    <div className="space-y-4 pt-1">
-                      <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-surface border border-border">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-ink-muted shrink-0">
-                            <ListMusic className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-ink">Queue is empty</p>
-                            <p className="text-[11px] text-ink-muted truncate">
-                              Pick from 3 similar songs below
-                            </p>
-                          </div>
+                    <div className="space-y-3 pt-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <h3 className="text-xs font-semibold text-ink truncate">
+                            Similar to {suggestionsSeedTitle || lastPlayedTrack.title}
+                          </h3>
+                          <p className="text-[11px] text-ink-muted">
+                            Recommended tracks
+                          </p>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setMobileTab('search')}
-                          className="px-3 py-1.5 rounded-lg bg-surface-elevated border border-border text-ink text-xs font-semibold shrink-0 cursor-pointer"
-                        >
-                          Search
-                        </button>
-                      </div>
 
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <Sparkles className="w-4 h-4 text-coral shrink-0" />
-                            <div className="min-w-0">
-                              <h3 className="text-xs font-bold text-ink truncate">
-                                Similar to {suggestionsSeedTitle || lastPlayedTrack.title}
-                              </h3>
-                              <p className="text-[11px] text-ink-muted">
-                                3 curated picks based on last played
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {suggestedTracks.length > 0 && !isLoadingSuggestions && (
-                              <button
-                                type="button"
-                                onClick={handleQueueAllSuggestions}
-                                className="px-3 py-1.5 rounded-lg bg-coral active:bg-coral-hover text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                                <span>Add All</span>
-                              </button>
-                            )}
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {suggestedTracks.length > 0 && !isLoadingSuggestions && (
                             <button
                               type="button"
-                              onClick={() => fetchSimilarSongs(lastPlayedTrack, true)}
-                              disabled={isLoadingSuggestions}
-                              className="w-8 h-8 rounded-lg bg-surface border border-border text-ink-muted flex items-center justify-center disabled:opacity-50 cursor-pointer"
-                              aria-label="Refresh similar songs"
+                              onClick={handleQueueAllSuggestions}
+                              className="px-3 py-1.5 rounded-lg bg-coral active:bg-coral-hover text-white text-xs font-semibold cursor-pointer"
                             >
-                              <RefreshCw
-                                className={`w-4 h-4 ${isLoadingSuggestions ? 'animate-spin' : ''}`}
-                              />
+                              Add All
                             </button>
-                          </div>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => fetchSimilarSongs(lastPlayedTrack, true)}
+                            disabled={isLoadingSuggestions}
+                            className="w-8 h-8 rounded-lg text-ink-muted flex items-center justify-center disabled:opacity-50 cursor-pointer"
+                            aria-label="Refresh similar songs"
+                          >
+                            <RefreshCw
+                              className={`w-4 h-4 ${isLoadingSuggestions ? 'animate-spin' : ''}`}
+                            />
+                          </button>
                         </div>
+                      </div>
 
-                        {isLoadingSuggestions ? (
-                          <div className="space-y-2">
-                            {[0, 1, 2].map((i) => (
-                              <div
-                                key={i}
-                                className="flex items-center gap-3 p-3 rounded-xl bg-surface border border-border animate-pulse"
-                              >
-                                <div className="w-11 h-11 rounded-lg bg-surface-elevated shrink-0" />
-                                <div className="flex-1 space-y-2">
-                                  <div className="h-3.5 w-2/3 rounded bg-surface-elevated" />
-                                  <div className="h-2.5 w-1/2 rounded bg-surface-elevated" />
+                      {isLoadingSuggestions ? (
+                        <div className="space-y-2">
+                          {[0, 1, 2].map((i) => (
+                            <div key={i} className="flex items-center gap-3 py-2 animate-pulse">
+                              <div className="w-11 h-11 rounded-lg bg-surface shrink-0" />
+                              <div className="flex-1 space-y-2">
+                                <div className="h-3.5 w-2/3 rounded bg-surface" />
+                                <div className="h-2.5 w-1/2 rounded bg-surface" />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : suggestionsError ? (
+                        <div className="py-6 text-center space-y-2.5">
+                          <p className="text-xs text-ink-muted">{suggestionsError}</p>
+                          <button
+                            type="button"
+                            onClick={() => fetchSimilarSongs(lastPlayedTrack, true)}
+                            className="px-3.5 py-1.5 rounded-lg bg-coral text-white text-xs font-semibold cursor-pointer"
+                          >
+                            Try Again
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="divide-y divide-border/60">
+                          {suggestedTracks.map((track) => (
+                            <div
+                              key={track.id}
+                              className="flex items-center justify-between gap-3 py-2.5 min-h-[60px]"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <TrackArtwork
+                                  src={track.thumbnail}
+                                  alt={track.title}
+                                  className="w-11 h-11 rounded-lg shrink-0"
+                                  iconSize="w-4 h-4"
+                                />
+                                <div className="min-w-0">
+                                  <h4 className="text-sm font-semibold text-ink truncate">
+                                    {track.title}
+                                  </h4>
+                                  <p className="text-xs text-ink-muted truncate font-mono tabular-nums">
+                                    {track.artist}
+                                    {track.duration ? ` · ${track.duration}` : ''}
+                                  </p>
                                 </div>
                               </div>
-                            ))}
-                          </div>
-                        ) : suggestionsError ? (
-                          <div className="p-4 rounded-xl bg-surface border border-coral/35 flex items-start gap-3">
-                            <AlertCircle className="w-4 h-4 text-coral shrink-0 mt-0.5" />
-                            <div className="flex-1 min-w-0 space-y-2.5">
-                              <p className="text-xs text-ink leading-relaxed">
-                                {suggestionsError}
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() => fetchSimilarSongs(lastPlayedTrack, true)}
-                                className="px-3.5 py-1.5 rounded-lg bg-coral active:bg-coral-hover text-white text-xs font-semibold cursor-pointer"
-                              >
-                                Try Again
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="space-y-2">
-                            {suggestedTracks.map((track) => (
-                              <div
-                                key={track.id}
-                                className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-surface border border-border min-h-[68px]"
-                              >
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <TrackArtwork
-                                    src={track.thumbnail}
-                                    alt={track.title}
-                                    className="w-11 h-11 rounded-lg shrink-0"
-                                    iconSize="w-4 h-4"
-                                  />
-                                  <div className="min-w-0">
-                                    <h4 className="text-sm font-semibold text-ink truncate">
-                                      {track.title}
-                                    </h4>
-                                    <p className="text-xs text-ink-muted truncate font-mono tabular-nums">
-                                      {track.artist}
-                                      {track.duration ? ` · ${track.duration}` : ''}
-                                    </p>
-                                    <p className="text-[11px] text-ink-subtle truncate mt-0.5">
-                                      {track.reason}
-                                    </p>
-                                  </div>
-                                </div>
 
-                                <div className="flex items-center gap-1.5 shrink-0">
-                                  {isHost && (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        handlePlaySong(track);
-                                        setMobileTab('player');
-                                      }}
-                                      className="w-9 h-9 rounded-lg bg-coral active:bg-coral-hover text-white flex items-center justify-center cursor-pointer"
-                                      title="Play now"
-                                    >
-                                      <Play className="w-4 h-4 fill-current ml-0.5" />
-                                    </button>
-                                  )}
+                              <div className="flex items-center gap-1 shrink-0">
+                                {isHost && (
                                   <button
                                     type="button"
-                                    onClick={() => handleQueueSong(track)}
-                                    className="w-9 h-9 rounded-lg bg-surface-elevated border border-border text-ink flex items-center justify-center cursor-pointer"
-                                    title="Add to queue"
+                                    onClick={() => {
+                                      handlePlaySong(track);
+                                      setMobileTab('player');
+                                    }}
+                                    className="w-9 h-9 rounded-lg text-ink-muted active:text-coral flex items-center justify-center cursor-pointer"
+                                    title="Play now"
                                   >
-                                    <Plus className="w-4 h-4" />
+                                    <Play className="w-4 h-4 fill-current ml-0.5" />
                                   </button>
-                                </div>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleQueueSong(track)}
+                                  className="w-9 h-9 rounded-lg text-ink-muted active:text-ink flex items-center justify-center cursor-pointer"
+                                  title="Add to queue"
+                                >
+                                  <Plus className="w-4.5 h-4.5" />
+                                </button>
                               </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   ) : (
-                    <div className="py-16 text-center space-y-3">
-                      <div className="w-13 h-13 mx-auto rounded-xl bg-surface-elevated border border-border flex items-center justify-center text-coral">
-                        <ListMusic className="w-6 h-6" />
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-sm font-semibold text-ink">Queue is clear</p>
-                        <p className="text-xs text-ink-muted">
-                          Add songs from Search to build your room playlist.
-                        </p>
-                      </div>
+                    <div className="py-16 text-center space-y-2.5">
+                      <ListMusic className="w-7 h-7 text-ink-subtle mx-auto" strokeWidth={1.5} />
+                      <p className="text-sm font-semibold text-ink">Queue is empty</p>
+                      <p className="text-xs text-ink-muted">
+                        Add songs from Search to build your playlist.
+                      </p>
                       <button
                         type="button"
                         onClick={() => setMobileTab('search')}
-                        className="px-4 py-2 rounded-lg bg-coral active:bg-coral-hover text-white text-xs font-semibold cursor-pointer"
+                        className="mt-1 px-4 py-2 rounded-lg bg-coral active:bg-coral-hover text-white text-xs font-semibold cursor-pointer"
                       >
-                        Search Songs
+                        Browse Music
                       </button>
                     </div>
                   )
                 ) : (
-                  musicQueue.map((track, idx) => (
-                    <div
-                      key={`${track.id}-${idx}`}
-                      className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-surface border border-border min-h-[60px]"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-5 text-center text-xs font-mono tabular-nums text-ink-subtle font-semibold">
-                          {idx + 1}
-                        </span>
-                        <TrackArtwork
-                          src={track.thumbnail}
-                          alt={track.title}
-                          className="w-10 h-10 rounded-lg shrink-0"
-                          iconSize="w-4 h-4"
-                        />
-                        <div className="min-w-0">
-                          <h4 className="text-sm font-semibold text-ink truncate">
-                            {track.title}
-                          </h4>
-                          <p className="text-xs text-ink-muted truncate">{track.artist}</p>
+                  <div className="divide-y divide-border/60">
+                    {musicQueue.map((track, idx) => (
+                      <div
+                        key={`${track.id}-${idx}`}
+                        className="flex items-center justify-between gap-3 py-2.5 min-h-[58px]"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="w-5 text-center text-xs font-mono tabular-nums text-ink-subtle">
+                            {idx + 1}
+                          </span>
+                          <TrackArtwork
+                            src={track.thumbnail}
+                            alt={track.title}
+                            className="w-10 h-10 rounded-lg shrink-0"
+                            iconSize="w-4 h-4"
+                          />
+                          <div className="min-w-0">
+                            <h4 className="text-sm font-semibold text-ink truncate">
+                              {track.title}
+                            </h4>
+                            <p className="text-xs text-ink-muted truncate">{track.artist}</p>
+                          </div>
                         </div>
-                      </div>
 
-                      {isHost && (
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onRemoveFromQueue(idx);
-                              handlePlaySong(track);
-                              setMobileTab('player');
-                            }}
-                            className="w-9 h-9 rounded-lg bg-coral text-white flex items-center justify-center cursor-pointer"
-                            title="Play now"
-                          >
-                            <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onRemoveFromQueue(idx)}
-                            className="w-9 h-9 rounded-lg bg-surface-elevated text-ink-muted flex items-center justify-center cursor-pointer"
-                            title="Remove"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ))
+                        {isHost && (
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onRemoveFromQueue(idx);
+                                handlePlaySong(track);
+                                setMobileTab('player');
+                              }}
+                              className="w-9 h-9 rounded-lg text-ink-muted active:text-coral flex items-center justify-center cursor-pointer"
+                              title="Play now"
+                            >
+                              <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onRemoveFromQueue(idx)}
+                              className="w-9 h-9 rounded-lg text-ink-muted active:text-ink flex items-center justify-center cursor-pointer"
+                              title="Remove"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 )}
               </motion.div>
             )}
 
-            {/* TAB 4: CHAT & LOBBY */}
+            {/* TAB 4: CHAT */}
             {mobileTab === 'chat' && (
               <motion.div
                 key="mobile-chat"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
                 className={`flex-1 flex flex-col min-h-0 overflow-hidden ${hasTrack ? 'pb-18' : ''}`}
               >
                 <ChatSidebar
@@ -2765,26 +2336,32 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
               </motion.div>
             )}
 
-            {/* TAB 5: USERS */}
+            {/* TAB 5: PEOPLE */}
             {mobileTab === 'users' && (
               <motion.div
                 key="mobile-users"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                className={`flex-1 px-4 pt-4 overflow-y-auto space-y-4 ${hasTrack ? 'pb-24' : 'pb-6'}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className={`flex-1 px-4 pt-4 overflow-y-auto space-y-4 ${
+                  hasTrack ? 'pb-24' : 'pb-6'
+                }`}
               >
                 {pendingRequests && pendingRequests.length > 0 && isHost && (
                   <div className="p-3.5 rounded-xl bg-coral/10 border border-coral/35 space-y-2.5">
-                    <div className="flex items-center justify-between text-xs font-semibold text-ink">
-                      <span>Waiting to Join ({pendingRequests.length})</span>
-                      <span className="w-2 h-2 rounded-full bg-coral" />
+                    <div className="text-xs font-semibold text-ink">
+                      Waiting to Join ({pendingRequests.length})
                     </div>
-                    {pendingRequests.map(req => (
-                      <div key={req.id} className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-surface border border-border">
+                    {pendingRequests.map((req) => (
+                      <div
+                        key={req.id}
+                        className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-surface border border-border"
+                      >
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-lg bg-surface-elevated border border-border flex items-center justify-center font-bold text-xs">{req.name.charAt(0)}</div>
+                          <div className="w-8 h-8 rounded-lg bg-surface-elevated border border-border flex items-center justify-center font-bold text-xs">
+                            {req.name.charAt(0)}
+                          </div>
                           <span className="text-xs font-semibold text-ink">{req.name}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -2808,29 +2385,14 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                   </div>
                 )}
 
-                <div className="flex items-center justify-between pb-2 border-b border-border">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">Connected Users ({participants.length})</h3>
-                </div>
-
                 {currentUser && onSetAllowBuzz && (
-                  <div className="p-3 rounded-xl bg-surface border border-border flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
-                          currentUser.allowBuzz !== false
-                            ? 'bg-coral/12 border-coral/30 text-coral'
-                            : 'bg-surface-elevated border-border text-ink-muted'
-                        }`}
-                      >
-                        <Vibrate className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-ink truncate">Allow Buzzes</div>
-                        <div className="text-[11px] text-ink-muted truncate">
-                          {currentUser.allowBuzz !== false
-                            ? 'Others can buzz & vibrate your phone'
-                            : 'Buzz notifications disabled for you'}
-                        </div>
+                  <div className="flex items-center justify-between gap-3 py-2 border-b border-border">
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-ink">Allow Buzzes</div>
+                      <div className="text-[11px] text-ink-muted truncate">
+                        {currentUser.allowBuzz !== false
+                          ? 'Others can buzz & vibrate your phone'
+                          : 'Buzz alerts disabled'}
                       </div>
                     </div>
                     <button
@@ -2853,24 +2415,30 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  {participants.map(p => {
+                <div className="divide-y divide-border/60">
+                  {participants.map((p) => {
                     const isMe = p.id === currentUser?.id;
                     const isCreator = Boolean(p.isCreator);
                     const isAdmin = Boolean(p.isAdmin || p.isHost);
                     return (
-                      <div key={p.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-surface border border-border">
+                      <div key={p.id} className="flex items-center justify-between gap-3 py-2.5">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-lg bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-lg bg-surface border border-border flex items-center justify-center shrink-0">
                             <AvatarIcon name={p.avatar} className="text-lg" />
                           </div>
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-ink truncate">{p.name} {isMe ? '(You)' : ''}</div>
+                            <div className="text-xs font-semibold text-ink truncate">
+                              {p.name} {isMe ? '(You)' : ''}
+                            </div>
                             <div className="flex items-center gap-1.5 mt-0.5 text-[10px] font-mono tabular-nums text-ink-muted">
                               {isCreator ? (
-                                <span className="inline-flex items-center gap-1 font-semibold text-coral"><Crown className="w-3 h-3" /> Creator</span>
+                                <span className="inline-flex items-center gap-1 font-semibold text-coral">
+                                  <Crown className="w-3 h-3" /> Creator
+                                </span>
                               ) : isAdmin ? (
-                                <span className="inline-flex items-center gap-1 font-semibold text-ink"><ShieldCheck className="w-3 h-3 text-coral" /> Admin</span>
+                                <span className="inline-flex items-center gap-1 font-semibold text-ink">
+                                  <ShieldCheck className="w-3 h-3 text-coral" /> Admin
+                                </span>
                               ) : (
                                 <span>Member</span>
                               )}
@@ -2894,15 +2462,20 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                               }}
                               className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 transition border ${
                                 p.allowBuzz === false
-                                  ? 'bg-surface-elevated border-border text-ink-muted opacity-50 cursor-not-allowed'
+                                  ? 'bg-surface border-border text-ink-muted opacity-50 cursor-not-allowed'
                                   : buzzedUserIds[p.id]
                                   ? 'bg-coral text-white border-coral'
-                                  : 'bg-canvas hover:bg-coral/12 border-border text-ink hover:text-coral cursor-pointer'
+                                  : 'bg-surface hover:bg-coral/12 border-border text-ink hover:text-coral cursor-pointer'
                               }`}
-                              title={p.allowBuzz === false ? `${p.name} disabled buzzes` : `Buzz ${p.name}`}
                             >
                               <Vibrate className="w-3.5 h-3.5" />
-                              <span>{p.allowBuzz === false ? 'Buzz Off' : buzzedUserIds[p.id] ? 'Buzzed!' : 'Buzz'}</span>
+                              <span>
+                                {p.allowBuzz === false
+                                  ? 'Off'
+                                  : buzzedUserIds[p.id]
+                                  ? 'Buzzed'
+                                  : 'Buzz'}
+                              </span>
                             </button>
                           )}
                           {isCurrentUserAdmin && !isMe && !isCreator && onSetAdminAccess && (
@@ -2910,7 +2483,9 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                               type="button"
                               onClick={() => onSetAdminAccess(p.id, !isAdmin)}
                               className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
-                                isAdmin ? 'bg-surface-elevated border border-border text-ink' : 'bg-coral text-white'
+                                isAdmin
+                                  ? 'bg-surface border border-border text-ink'
+                                  : 'bg-coral text-white'
                               }`}
                             >
                               {isAdmin ? 'Revoke' : 'Make Admin'}
@@ -2919,8 +2494,10 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                           {isCurrentUserAdmin && !isMe && !isCreator && onKickParticipant && (
                             <button
                               type="button"
-                              onClick={() => onKickParticipant(p.id, p.name, 'Removed by room admin')}
-                              className="p-1.5 rounded-lg text-ink-muted hover:text-coral hover:bg-surface-elevated transition cursor-pointer"
+                              onClick={() =>
+                                onKickParticipant(p.id, p.name, 'Removed by room admin')
+                              }
+                              className="p-1.5 rounded-lg text-ink-muted hover:text-coral transition cursor-pointer"
                               title="Remove user"
                             >
                               <UserX className="w-4 h-4" />
@@ -2936,15 +2513,15 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
           </AnimatePresence>
         </div>
 
-        {/* Floating Frosted Mini-Player */}
+        {/* Floating Compact Mini-Player */}
         <AnimatePresence>
           {mobileTab !== 'player' && hasTrack && (
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 18 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute bottom-18 left-3 right-3 z-30 rounded-xl bg-surface/95 backdrop-blur-xl border border-border shadow-xl shadow-black/20 dark:shadow-black/60 overflow-hidden"
+              exit={{ opacity: 0, y: 16 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute bottom-18 left-3 right-3 z-30 rounded-xl bg-surface/95 backdrop-blur-xl border border-border shadow-xl shadow-black/25 dark:shadow-black/60 overflow-hidden"
             >
               <div className="px-3 py-2 flex items-center justify-between gap-2.5">
                 <div
@@ -2956,7 +2533,6 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                     alt={youtubeState.videoTitle}
                     className="w-10 h-10 rounded-lg shrink-0"
                     iconSize="w-4 h-4"
-                    isPlaying={isPlaying}
                   />
                   <div className="min-w-0">
                     <h4 className="text-xs font-semibold text-ink truncate">
@@ -2996,7 +2572,6 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                 </div>
               </div>
 
-              {/* Razor-thin bottom progress line */}
               <div className="w-full h-0.5 bg-surface-elevated">
                 <div
                   className="h-full bg-coral transition-[width] duration-300"
@@ -3026,7 +2601,7 @@ export const MusicLoungeView: React.FC<MusicLoungeViewProps> = ({
                     ? unreadCount + (isHost ? pendingRequests.length : 0)
                     : 0,
               },
-              { id: 'users', label: 'Users', icon: Users, badge: pendingRequests?.length || 0 },
+              { id: 'users', label: 'People', icon: Users, badge: pendingRequests?.length || 0 },
             ] as const
           ).map((tab) => {
             const Icon = tab.icon;
